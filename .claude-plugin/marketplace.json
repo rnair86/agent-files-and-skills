@@ -1,0 +1,12 @@
+{
+  "name": "rohit-agent-skills",
+  "description": "Rohit's personal agent skills",
+  "owner": { "name": "Rohit Nair" },
+  "plugins": [
+    {
+      "name": "agent-skills",
+      "source": "./",
+      "description": "work-issue, write-ticket, and agent-routing skills"
+    }
+  ]
+}

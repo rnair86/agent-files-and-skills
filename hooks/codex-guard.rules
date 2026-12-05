@@ -1,0 +1,10 @@
+# Codex backup for ~/.agents/hooks/guard.mjs. Copied to ~/.codex/rules/agent-guard.rules by setup/wire-hooks.mjs.
+# Prefix rules only match exact leading tokens, so the PreToolUse hook is the main guard. This catches the common forms
+# even if a tool path skips hooks.
+prefix_rule(pattern = ["git", "reset", "--hard"], decision = "forbidden", justification = "Destructive. Ask the user to run it.")
+prefix_rule(pattern = ["git", "push", ["--force", "-f", "--force-with-lease"]], decision = "forbidden", justification = "Force push. Ask the user to run it.")
+prefix_rule(pattern = ["git", "clean", ["-f", "-fd", "-df", "-fdx", "-xfd", "-fx", "-xf"]], decision = "forbidden", justification = "Deletes untracked files. Ask the user to run it.")
+prefix_rule(pattern = ["git", "branch", "-D"], decision = "forbidden", justification = "Force-deletes a branch. Ask the user to run it.")
+prefix_rule(pattern = ["rm", ["-rf", "-fr", "-r", "-R", "-Rf", "-rF"]], decision = "forbidden", justification = "Recursive delete. Ask the user to run it.")
+prefix_rule(pattern = ["pkill"], decision = "forbidden", justification = "Pattern-based kill. Kill by PID instead.")
+prefix_rule(pattern = ["killall"], decision = "forbidden", justification = "Pattern-based kill. Kill by PID instead.")

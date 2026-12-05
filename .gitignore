@@ -1,0 +1,5 @@
+# Machine-specific; the real file lives at ~/.agents/AGENTS.local.md
+AGENTS.local.md
+node_modules/
+private/
+AGENTS.local.template.md
