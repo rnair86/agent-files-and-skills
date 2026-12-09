@@ -33,7 +33,7 @@ Plan before writing code, and keep the context lean.
 - Write the plan as a short checklist in a plan file:
   - Files to change and what changes in each.
   - Tests to write or update: for each, the behavior it proves and its level (unit or integration). Include the failure and edge cases from the acceptance criteria.
-  - Which proof you will collect in step 5.
+  - Which proof you will collect in step 5 (`prove-it-works`).
   - Risks or open questions.
 - If the plan needs an architectural or breaking change, state the trade-offs and wait for approval before coding.
 
@@ -45,31 +45,13 @@ Plan before writing code, and keep the context lean.
 - Check off completed items in the plan file, if one exists.
 
 ## 5. Prove It Works
-Unit and integration tests are not enough. Run the change for real and collect proof of work to attach to the PR and the ticket.
-- Exercise the change the way a user or caller would. Cover the happy path and at least one failure or edge case from the acceptance criteria.
-
-| Change type | Run it by | Save as proof |
-|---|---|---|
-| API or backend service | Starting it locally and calling the new or changed endpoint (curl, httpie, or a client script) | Request, response, relevant server logs |
-| Frontend or UI | Running the app and driving it in a real browser with whatever browser automation tool your harness provides | Screenshots of each changed state, including error and empty states |
-| CLI, job, or script | Running it with real input | The command and its output |
-| Config, infra, migration | Checking the observable result | A log line, query output, or status check |
-
-- Save artifacts under `.worktrees/<id>-<slug>/proof/` (or the scratchpad if the repo should stay clean), with names that say what they show (`login-error-state.png`, `post-users-201.log`). Do not commit them unless the project already tracks such files.
-- Redact tokens, passwords, cookies, and personal data from logs and screenshots before attaching.
-- Attach the proof (the PR and the ticket both get it):
-  - Jira: attach each file with the Jira MCP's attachment operation if it has one (some embed images inline in a comment), otherwise the Jira REST attachments endpoint.
-  - GitHub PR or issue: the GitHub MCP and API cannot upload images and its file tools handle text only. Push the files with local `git` to a `proof/<id>` branch (from a temporary checkout, not the feature branch), then link or embed them in the PR comment (`![desc](https://github.com/<owner>/<repo>/blob/proof/<id>/<file>?raw=true)`). Post the comment with the MCP or `gh`.
-  - Logs: paste only the relevant lines (the request, the response, the log lines for that call) in the PR inside a collapsed `<details>` block. Keep the full redacted log as a `.log` file and attach or link it as above, so the excerpt can be checked against it.
-- Build an evidence table with one row per acceptance criterion: the criterion, the proof (file or link), and `pass`, `fail`, or `not run` with the reason. Put it in the PR's Testing & Verification section and in the ticket comment. A criterion with no proof must say why.
-- If something cannot be run locally (missing credentials, external dependency), say so in the PR and state what was verified instead. Never claim proof you did not collect.
-- If the run shows a bug, fix it and re-run before moving on.
+Load the `prove-it-works` skill now and follow it. Use the ticket's acceptance criteria for the evidence table and `<id>` as the ticket id. Keep the "before" output from the bug reproduction in step 3. Do not move to review until every criterion has proof or a stated reason.
 
 ## 6. Review
 - Run one read-only review on `git diff origin/main...HEAD` plus the acceptance criteria, using the Reviewer rule below. Do not pass along your reasoning.
 - Reviewer: use the code review row in `agent-routing`. It must be a different model family than the author (Claude, GPT, Gemini, Grok, Muse).
 - Add a second reviewer from another family if the change touches auth, payments, concurrency, or destructive migrations.
-- Fix valid findings. If a fix changes code behind any proof from step 5, re-run that proof, replace the stale files, and update the matching rows in the evidence table. Proof must describe the code that gets merged.
+- Fix valid findings. If a fix changes code behind any proof from step 5, re-run that proof and update the matching evidence rows, as `prove-it-works` describes.
 - List any findings you reject, with the reason, in the PR.
 
 ## 7. Pull Request

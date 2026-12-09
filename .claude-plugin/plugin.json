@@ -1,5 +1,5 @@
 {
   "name": "agent-skills",
-  "description": "work-issue, write-ticket, agent-routing, ask-question, explain-further, and discuss-further skills",
+  "description": "work-issue, prove-it-works, write-ticket, agent-routing, ask-question, explain-further, and discuss-further skills",
   "version": "1.0.0"
 }
