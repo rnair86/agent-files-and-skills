@@ -6,7 +6,7 @@
     {
       "name": "agent-skills",
       "source": "./",
-      "description": "work-issue, write-ticket, and agent-routing skills"
+      "description": "work-issue, write-ticket, agent-routing, ask-question, explain-further, and discuss-further skills"
     }
   ]
 }
