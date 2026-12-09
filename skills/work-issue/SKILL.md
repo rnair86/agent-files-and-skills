@@ -23,14 +23,28 @@ cd .worktrees/<id>-<slug>
 - `<slug>`: lowercase kebab-case, 2-5 words. Keep Jira prefixes uppercase (`feat/PROJ-123-add-token-refresh`).
 - Copy `.env` from the primary checkout, then install from the lockfile.
 
-## 3. Implement
+## 3. Plan
+Plan before writing code, and keep the context lean.
+- Re-read the ticket's description, acceptance criteria, and comments from step 1. The plan must cover every acceptance criterion.
+- Bug fix: reproduce the bug first, in the worktree, and confirm it fails the way the ticket describes. Prefer a failing automated test. Keep the failing output, it becomes the "before" proof for step 5. If you cannot reproduce it, stop and ask the user before planning a fix.
+- Read only the code the change touches. Search first (grep, glob, symbol lookup) to find the entry point, the code it calls, and the existing tests nearby, then read just those files or line ranges. Do not read whole directories or unrelated modules.
+- Follow one path at a time (entry point, then callees, then callers that could break). Stop reading once you can name the files to change and the tests to write.
+- If the area is large or unfamiliar, hand the exploration to a read-only worker and take back a short digest (file paths, key functions, conventions), not the raw files.
+- Write the plan as a short checklist in a plan file:
+  - Files to change and what changes in each.
+  - Tests to write or update: for each, the behavior it proves and its level (unit or integration). Include the failure and edge cases from the acceptance criteria.
+  - Which proof you will collect in step 5.
+  - Risks or open questions.
+- If the plan needs an architectural or breaking change, state the trade-offs and wait for approval before coding.
+
+## 4. Implement
 - Change only what the issue asks for. No unrelated refactors.
 - Loop: implement, then test, then validate, then move to the next increment.
 - Add or update tests for the new behavior.
 - Before committing, the full test suite, lint, and build must pass.
 - Check off completed items in the plan file, if one exists.
 
-## 4. Prove It Works
+## 5. Prove It Works
 Unit and integration tests are not enough. Run the change for real and collect proof of work to attach to the PR and the ticket.
 - Exercise the change the way a user or caller would. Cover the happy path and at least one failure or edge case from the acceptance criteria.
 
@@ -51,15 +65,15 @@ Unit and integration tests are not enough. Run the change for real and collect p
 - If something cannot be run locally (missing credentials, external dependency), say so in the PR and state what was verified instead. Never claim proof you did not collect.
 - If the run shows a bug, fix it and re-run before moving on.
 
-## 5. Review
+## 6. Review
 - Run one read-only review on `git diff origin/main...HEAD` plus the acceptance criteria, using the Reviewer rule below. Do not pass along your reasoning.
 - Reviewer: use the code review row in `agent-routing`. It must be a different model family than the author (Claude, GPT, Gemini, Grok, Muse).
 - Add a second reviewer from another family if the change touches auth, payments, concurrency, or destructive migrations.
-- Fix valid findings. If a fix changes code behind any proof from step 4, re-run that proof, replace the stale files, and update the matching rows in the evidence table. Proof must describe the code that gets merged.
+- Fix valid findings. If a fix changes code behind any proof from step 5, re-run that proof, replace the stale files, and update the matching rows in the evidence table. Proof must describe the code that gets merged.
 - List any findings you reject, with the reason, in the PR.
 
-## 6. Pull Request
-- Do not open the PR until the evidence table from step 4 is complete: every acceptance criterion has proof, or a `not run` row with the reason.
+## 7. Pull Request
+- Do not open the PR until the evidence table from step 5 is complete: every acceptance criterion has proof, or a `not run` row with the reason.
 - Push and open a PR against `main`.
 - Title: GitHub `<type>: <summary> (#<id>)` | Jira `<type>(<PROJ-123>): <summary>`
 - Body:
@@ -70,11 +84,11 @@ Closes #<id> (or PROJ-123). What changed and why.
 ## Changes Made
 ## Key Issues Faced        (or "None")
 ## Changes to the Original Plan   (or "None")
-## Testing & Verification  (commands + results, plus the evidence table and proof links from step 4)
+## Testing & Verification  (commands + results, plus the evidence table and proof links from step 5)
 ## Review Notes            (risks, rejected findings, follow-ups, or "None")
 ```
 - Never merge unless the user explicitly says to.
 
-## 7. After Merge
+## 8. After Merge
 1. From the primary checkout, run `git worktree remove .worktrees/<id>-<slug>`. Removing the worktree you created in step 2 is pre-approved; do not ask first. Never remove any other worktree or delete other files without asking.
 2. Move the issue to `Done` and post a retrospective comment that covers what was done, changes from the plan, issues faced and fixes, how it was verified (with screenshots if relevant), and any other notes. Include the evidence table and the full redacted `.log` files: attach them to a Jira ticket, or link them from the `proof/<id>` branch in a GitHub issue comment before closing it.
