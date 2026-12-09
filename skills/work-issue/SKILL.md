@@ -53,5 +53,5 @@ Closes #<id> (or PROJ-123). What changed and why.
 - Never merge unless the user explicitly says to.
 
 ## 6. After Merge
-1. From the primary checkout, run `git worktree remove .worktrees/<id>-<slug>`.
+1. From the primary checkout, run `git worktree remove .worktrees/<id>-<slug>`. Removing the worktree you created in step 2 is pre-approved; do not ask first. Never remove any other worktree or delete other files without asking.
 2. Move the issue to `Done` and post a retrospective comment that covers what was done, changes from the plan, issues faced and fixes, how it was verified (with screenshots if relevant), and any other notes.

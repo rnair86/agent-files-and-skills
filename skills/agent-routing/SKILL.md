@@ -13,7 +13,7 @@ Global rules (banned models, escalation, max delegation depth) live in `~/.agent
 | Orchestration, task breakdown | Codex `gpt-6.2-sol` | Antigravity `gemini-4-neon` |
 | Repo discovery, logs, large context | Antigravity `gemini-4-hydrogen` (medium-high) | Antigravity `gemini-4-neon` |
 | Features, backend logic | Codex `gpt-6.2-sol` | Claude Code `claude-sonnet-5-5` |
-| UI, frontend, visual checks | Cursor  `grok-4.7` | Antigravity `gemini-4-neon` |
+| UI, frontend, visual checks | Cursor `grok-4.7` | Antigravity `gemini-4-neon` |
 | Single-file edits, docs, boilerplate, test scaffolds | Muse `muse-spark` | Grok Build `grok-4.7-fast` |
 | Code review | Antigravity `gemini-4-hydrogen` (high) | Codex `gpt-6.2-sol` |
 
