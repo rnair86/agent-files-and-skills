@@ -1,14 +1,14 @@
 #Requires -Version 7
 <#
   Links this repo into every agent's folders and wires the destructive-command guard. Safe to re-run.
-  Usage:  pwsh -File "D:\Agent Skills\install.ps1"          (add -WhatIf to preview)
+  Usage:  pwsh -File "D:\Agent Skills\scripts\install.ps1"          (add -WhatIf to preview)
   Needs:  Node.js on PATH. Developer Mode (or admin) only for the AGENTS.md file symlink.
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param()
 $ErrorActionPreference = 'Stop'
 
-$Repo   = $PSScriptRoot
+$Repo   = Split-Path $PSScriptRoot -Parent
 $Agents = Join-Path $HOME '.agents'
 $Backup = Join-Path $Agents ("backups\" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 
@@ -51,7 +51,7 @@ function Test-FileSymlink {
 
 # 1. Global rules, local overrides, and the guard folder
 if (Test-FileSymlink) {
-    Set-Link (Join-Path $Agents 'AGENTS.md') (Join-Path $Repo 'AGENTS.md') -File
+    Set-Link (Join-Path $Agents 'AGENTS.md') (Join-Path $Repo 'AgentFiles\AGENTS.md') -File
 } else {
     Write-Warning "Skipped AGENTS.md link: turn on Developer Mode (Settings > System > For developers) and re-run."
 }

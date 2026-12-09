@@ -3,7 +3,8 @@
 Master copy of my agent setup: global rules, skills, and the destructive-command guard. Edit here; every agent picks it up.
 
 ```
-AGENTS.md                  global rules        -> ~/.agents/AGENTS.md (symlink)
+AGENTS.md                  rules for working on this repo (agent-facing, not installed)
+AgentFiles/AGENTS.md       global rules        -> ~/.agents/AGENTS.md (symlink)
 AGENTS.local.template.md   copied once to      ~/.agents/AGENTS.local.md (not tracked)
 skills/<name>/SKILL.md     one junction each   -> ~/.agents/skills/<name>, ~/.gemini/config/skills/<name>
 hooks/                     junction            -> ~/.agents/hooks
@@ -13,7 +14,7 @@ hooks/                     junction            -> ~/.agents/hooks
   opencode-plugin.js       OpenCode plugin (imports guard.mjs)
 setup/wire-hooks.mjs       adds the guard to each agent's config (shared by both installers)
 .claude-plugin/            Claude Code marketplace + plugin (serves skills/)
-install.ps1 / install-wsl.sh
+scripts/install.ps1, install-wsl.sh   installers
 ```
 
 ## Install
@@ -22,14 +23,14 @@ Windows (PowerShell 7, Node.js on PATH):
 ```powershell
 cd "D:\Agent Skills"
 git init; git add -A; git commit -m "chore: initial agent setup"
-pwsh -File .\install.ps1 -WhatIf   # preview
-pwsh -File .\install.ps1
+pwsh -File .\scripts\install.ps1 -WhatIf   # preview
+pwsh -File .\scripts\install.ps1
 node .\hooks\guard.test.mjs        # expect: all 72 cases pass
 ```
 
 WSL (needs `node` inside WSL):
 ```bash
-bash "/mnt/d/Agent Skills/install-wsl.sh"
+bash "/mnt/d/Agent Skills/scripts/install-wsl.sh"
 ```
 
 Then:
@@ -37,7 +38,7 @@ Then:
 2. Restart every open agent session. Hooks load at session start.
 3. Run the canary test below in each agent.
 
-Re-run the installer after adding a skill. Edits to existing skills, `AGENTS.md`, and `guard.mjs` apply on the next session with no re-run. Exception: `codex-guard.rules` and `opencode-plugin.js` are copied, so re-run after editing those two.
+Re-run the installer after adding a skill. Edits to existing skills, `AgentFiles/AGENTS.md`, and `guard.mjs` apply on the next session with no re-run. Exception: `codex-guard.rules` and `opencode-plugin.js` are copied, so re-run after editing those two.
 
 ## Where each agent gets what
 

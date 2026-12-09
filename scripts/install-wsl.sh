@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # WSL version of install.ps1. Safe to re-run.
-# Usage: bash "/mnt/d/Agent Skills/install-wsl.sh"   (needs node in WSL)
+# Usage: bash "/mnt/d/Agent Skills/scripts/install-wsl.sh"   (needs node in WSL)
 set -euo pipefail
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 AGENTS="$HOME/.agents"
 BACKUP="$AGENTS/backups/$(date +%Y%m%d-%H%M%S)"
 
@@ -16,7 +16,7 @@ link() { # link <path> <target>: skip if correct, replace old symlinks, back up 
   ln -sfn "$target" "$path"; echo "linked   $path -> $target"
 }
 
-link "$AGENTS/AGENTS.md" "$REPO/AGENTS.md"
+link "$AGENTS/AGENTS.md" "$REPO/AgentFiles/AGENTS.md"
 [ -e "$AGENTS/AGENTS.local.md" ] || { cp "$REPO/AGENTS.local.template.md" "$AGENTS/AGENTS.local.md"; echo "created  $AGENTS/AGENTS.local.md"; }
 link "$AGENTS/hooks" "$REPO/hooks"
 
