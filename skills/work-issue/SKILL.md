@@ -37,14 +37,14 @@ Unit and integration tests are not enough. Run the change for real and collect p
 | Change type | Run it by | Save as proof |
 |---|---|---|
 | API or backend service | Starting it locally and calling the new or changed endpoint (curl, httpie, or a client script) | Request, response, relevant server logs |
-| Frontend or UI | Running the app and driving it in a browser (`run` or `claude-in-chrome` skills) | Screenshots of each changed state, including error and empty states |
+| Frontend or UI | Running the app and driving it in a real browser with whatever browser automation tool your harness provides | Screenshots of each changed state, including error and empty states |
 | CLI, job, or script | Running it with real input | The command and its output |
 | Config, infra, migration | Checking the observable result | A log line, query output, or status check |
 
 - Save artifacts under `.worktrees/<id>-<slug>/proof/` (or the scratchpad if the repo should stay clean), with names that say what they show (`login-error-state.png`, `post-users-201.log`). Do not commit them unless the project already tracks such files.
 - Redact tokens, passwords, cookies, and personal data from logs and screenshots before attaching.
 - Attach the proof (the PR and the ticket both get it):
-  - Jira: upload each file with the Jira attachment operation (`uploadAttachmentToJiraIssue`, via `discover`), or embed images inline in a comment with `inlineFileId`.
+  - Jira: attach each file with the Jira MCP's attachment operation if it has one (some embed images inline in a comment), otherwise the Jira REST attachments endpoint.
   - GitHub PR or issue: the GitHub MCP and API cannot upload images and its file tools handle text only. Push the files with local `git` to a `proof/<id>` branch (from a temporary checkout, not the feature branch), then link or embed them in the PR comment (`![desc](https://github.com/<owner>/<repo>/blob/proof/<id>/<file>?raw=true)`). Post the comment with the MCP or `gh`.
   - Logs: paste only the relevant lines (the request, the response, the log lines for that call) in the PR inside a collapsed `<details>` block. Keep the full redacted log as a `.log` file and attach or link it as above, so the excerpt can be checked against it.
 - Build an evidence table with one row per acceptance criterion: the criterion, the proof (file or link), and `pass`, `fail`, or `not run` with the reason. Put it in the PR's Testing & Verification section and in the ticket comment. A criterion with no proof must say why.
