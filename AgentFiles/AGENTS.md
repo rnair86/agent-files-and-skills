@@ -25,36 +25,9 @@
 
 ## Question Format
 
-Ask one question per message, in exactly this shape:
+Before asking the user any question or clarification, load the `ask-question` skill and follow it. Ask one question per message.
 
-**Question:** <one sentence>
-**Context:** <1-2 plain sentences on why it matters>
-
-- A) <option> (recommended): <one-line consequence>
-- B) <option>: <one-line consequence>
-- C) <option>: <one-line consequence>
-- D) Type your own
-- E) Explain further
-- F) Discuss further
-
-Use 2-4 real options (A-C or A-D) and always mark exactly one as recommended. The last three choices are always the final three, renumbered if needed.
-
-When the user picks "Explain further":
-
-- Re-explain the problem in full sentences and plain words. No jargon, or define it in a few words the first time it appears.
-- Give a real-world example or analogy for each option where possible.
-- Say what goes wrong with each option, not only what goes right.
-- Then ask the same question again in the Question Format.
-
-When the user picks "Discuss further", reply with only this menu:
-
-**What do you want to discuss?**
-
-- 1. The question itself: <restate it>
-- 2. Option A: <name>
-- 3. Option B: <name>
-- (one line for each earlier option)
-- N) Type your own topic
+If the skill cannot be loaded, ask in this shape: `**Question:**` and `**Context:**` lines, then lettered options (2-4 real ones, exactly one marked "(recommended)"), then "Type your own", "Explain further", and "Discuss further" as the last three.
 
 ## Safety
 
@@ -83,5 +56,6 @@ When the user picks "Discuss further", reply with only this menu:
 - `work-issue`: any Jira ticket or GitHub issue, from start to merge.
 - `write-ticket`: creating or rewriting a ticket or issue.
 - `agent-routing`: picking a model or agent, delegating work, code review, or handing off between harnesses.
+- `ask-question`: asking the user any question or clarification. It routes to `explain-further` and `discuss-further`.
 
 Machine-specific details (OS, shell, installed tools, harness config) are in `~/.agents/AGENTS.local.md`.
