@@ -3,3 +3,6 @@ AGENTS.local.md
 node_modules/
 private/
 AGENTS.local.template.md
+
+# Local worktrees
+.worktrees/
