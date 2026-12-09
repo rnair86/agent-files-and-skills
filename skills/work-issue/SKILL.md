@@ -32,7 +32,7 @@ cd .worktrees/<id>-<slug>
 
 ## 4. Review
 - Run one read-only review on `git diff origin/main...HEAD` plus the acceptance criteria, using the Reviewer rule below. Do not pass along your reasoning.
-- Reviewer: a different model family than the author (Claude, GPT, Gemini, Grok, Muse). Default: `gemini-4-hydrogen` (high), or `gpt-6.2-sol` if the author is Gemini.
+- Reviewer: use the code review row in `agent-routing`. It must be a different model family than the author (Claude, GPT, Gemini, Grok, Muse).
 - Add a second reviewer from another family if the change touches auth, payments, concurrency, or destructive migrations.
 - Fix valid findings. List any findings you reject, with the reason, in the PR.
 

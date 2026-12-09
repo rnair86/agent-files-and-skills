@@ -5,17 +5,22 @@ description: Use when choosing a model or CLI agent, delegating to a worker or s
 
 # Agent Routing
 
-Global rules (banned models, escalation, max delegation depth) live in `~/.agents/AGENTS.md`. This skill adds the rest. Use medium effort unless a row says otherwise.
+Global rules (banned models, escalation, max delegation depth) live in `~/.agents/AGENTS.md`. This skill adds the rest.
 
-## Model Matrix
+## Picking the Model
+This skill names agents, never models. Take the model and effort from the "Agent - Model Preferences" table in `~/.agents/AGENTS.local.md`. If an effort is given below or by the user, it overrides the table's effort; otherwise use the table's. Agent families: Claude Code = Claude, Codex = GPT, Antigravity = Gemini, Cursor Agent = Grok, Muse Code = Muse.
+
+If a first-choice agent is out of quota or not installed, use the alternate. If neither is available, stop and ask the user.
+
+## Agent Matrix
 | Task | First choice | Alternate |
 | :--- | :--- | :--- |
-| Orchestration, task breakdown | Codex `gpt-6.2-sol` | Antigravity `gemini-4-neon` |
-| Repo discovery, logs, large context | Antigravity `gemini-4-hydrogen` (medium-high) | Antigravity `gemini-4-neon` |
-| Features, backend logic | Codex `gpt-6.2-sol` | Claude Code `claude-sonnet-5-5` |
-| UI, frontend, visual checks | Cursor `grok-4.7` | Antigravity `gemini-4-neon` |
-| Single-file edits, docs, boilerplate, test scaffolds | Muse `muse-spark` | Grok Build `grok-4.7-fast` |
-| Code review | Antigravity `gemini-4-hydrogen` (high) | Codex `gpt-6.2-sol` |
+| Orchestration, task breakdown | Codex | Antigravity |
+| Repo discovery, logs, large context | Antigravity (medium-high effort) | Antigravity |
+| Features, backend logic | Codex | Claude Code |
+| UI, frontend, visual checks | Cursor Agent | Antigravity |
+| Single-file edits, docs, boilerplate, test scaffolds | Muse Code | Cursor Agent |
+| Code review | Antigravity (high effort) | Codex |
 
 ## Review Rules
 - The reviewer must be a different model family than the author (Claude, GPT, Gemini, Grok, Muse).
@@ -31,10 +36,10 @@ Global rules (banned models, escalation, max delegation depth) live in `~/.agent
 - Herdr: one worker per pane (`hc run` or a `herdr` pane). Label it (`herdr agent rename <pane> <role>`). Avoid interactive prompts that leave a pane `blocked`.
 
 ## Orchestrator Mode
-- Orchestrator: Antigravity `gemini-4-neon` (medium). Use only for tasks that split into 3+ independent parts.
-- Workers: `gemini-4-hydrogen` (medium), one per part, each in its own worktree with a Handoff Contract.
+- Orchestrator: Antigravity (medium effort). Use only for tasks that split into 3+ independent parts.
+- Workers: Antigravity (medium effort), one per part, each in its own worktree with a Handoff Contract.
 - The orchestrator plans, delegates, and merges results. It does not write code itself.
-- Review stays cross-family. A Gemini-built change gets a GPT or Claude reviewer.
+- Review stays cross-family. An Antigravity-built change gets a Codex or Claude Code reviewer.
 
 ## Handoff Contract
 Required when spawning a worker, launching a Herdr pane, or switching harnesses mid-task (e.g. after a quota limit). Keep each field on its own labeled line. If you write it to a file, keep it out of tracked repo files.
