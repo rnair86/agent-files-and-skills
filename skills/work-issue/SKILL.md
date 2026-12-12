@@ -21,7 +21,11 @@ git worktree add -b <type>/<id>-<slug> .worktrees/<id>-<slug> origin/main
 cd .worktrees/<id>-<slug>
 ```
 - `<slug>`: lowercase kebab-case, 2-5 words. Keep Jira prefixes uppercase (`feat/PROJ-123-add-token-refresh`).
-- Copy `.env` from the primary checkout, then install from the lockfile.
+- Always copy the gitignored local files from the primary checkout into the worktree before doing anything else. `git worktree add` only checks out tracked files, so without this the worktree silently misses vital instructions and config. Copy:
+  - Local environment files: `.env`, `.env.local`, `.env.*.local`, and similar.
+  - Local agent instruction files: `AGENTS.local.md`, `CLAUDE.local.md`, and any other `*.local.md` the primary checkout has.
+  - List candidates with `git status --ignored --short` in the primary checkout. Skip build output, dependency folders (`node_modules/`, `.venv/`), and `.worktrees/` itself.
+- After copying, re-read any local agent instruction file you copied, then install from the lockfile.
 
 ## 3. Plan
 Plan before writing code, and keep the context lean.
