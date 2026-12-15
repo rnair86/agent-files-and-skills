@@ -6,7 +6,6 @@ Used by the Standards and Design (`ST`) reviewer. It applies even when the repo 
 - **The repo overrides.** If a documented repo standard endorses something below, suppress the smell.
 - **Always a judgement call.** Label each one as a heuristic ("possible Feature Envy"), never as a hard violation. Default severity is Optional. Raise it to Required only when the change actively makes the structure worse (see Presumptive Blockers).
 - **Propose the move.** Every smell names its fix. "This is complex" with no fix is not a finding.
-- Skip anything tooling already enforces.
 
 ## Smells (Fowler, _Refactoring_ ch. 3): what it is, then the fix
 - **Mysterious Name**: the name doesn't reveal what the thing does or holds. Rename it. If no honest name comes to mind, the design is murky.

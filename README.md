@@ -158,7 +158,7 @@ Claude Code: `claude plugin marketplace add <github-user>/<repo>` then `claude p
 
 ## Choosing reviewers
 
-`review-diff` uses its own subagents unless the request, a calling skill, or a rules file asks for reviewers from another model family, or it runs in a multi-agent harness such as Herdr or T3 Code. To pick the reviewers yourself, name them in the request or add a line like this to `AGENTS.md` or `AGENTS.local.md`, in order of preference:
+During `work-issue`, every ticket runs a self-review loop first (`review-diff` with own subagents, or single-pass fallback), and Medium/High tickets (3+ story points, unpointed tickets, or risky areas) then run a cross-family review loop. Outside `work-issue`, `review-diff` uses its own subagents unless self-review is requested or a request, calling skill, rules file, or multi-agent harness (such as Herdr or T3 Code) selects cross-family reviewers. To pick external reviewers yourself, name them in the request or add a line like this to `AGENTS.md` or `AGENTS.local.md`, in order of preference:
 
 ```
 Reviewers: Codex / <model> / high, Antigravity / <model> / medium

@@ -1,6 +1,6 @@
 # Security and Performance Review Checks
 
-Used by the `SE` reviewer, and by `CS` or `QA` for the security half. Only walk the sections the diff touches.
+Used by `SE`, `CS`, and `QA` (for the Security and Performance half). Only walk the sections the diff touches.
 
 ## Start: a five-minute threat model
 1. **Trust boundaries the diff crosses**: HTTP input, forms, uploads, webhooks, third-party APIs, queues, LLM output, and local values written by another process (env, CLI args, shared files, job payloads). Trust follows who wrote a value, not the channel that delivered it.
