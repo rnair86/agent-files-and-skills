@@ -53,7 +53,7 @@ If the skill cannot be loaded, ask in this shape: `**Question:**` and `**Context
 
 ## Skills (load on demand)
 
-- `work-issue`: any Jira ticket or GitHub issue, from start to merge.
+- `work-issue`: implementing or resuming a Jira ticket or GitHub issue through PR and post-merge cleanup.
 - `write-ticket`: creating or rewriting a ticket or issue.
 - `agent-routing`: picking a model or agent, delegating work, code review, or handing off between harnesses.
 - `ask-question`: asking the user any question or clarification. It routes to `explain-further` and `discuss-further`.
