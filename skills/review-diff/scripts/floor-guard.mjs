@@ -1,0 +1,111 @@
+#!/usr/bin/env node
+// floor-guard.mjs: diff-only scan for moves that lower the quality bar.
+// Adapted from addyosmani/agent-skills constraint-driven-development/references/floor-guard.md
+// (MIT, Copyright (c) 2025 Addy Osmani; see THIRD-PARTY-NOTICES.md at the repo root).
+// Usage: node floor-guard.mjs [--base <ref>] [--head <ref>]
+// --base defaults to origin/main. Without --head, the working tree and untracked files are scanned.
+// Exit: 0 clean, 1 findings, 2 could not run. A 2 never means clean.
+// Reports rule + file:line only, never the line text (it may hold a secret).
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+
+const argBase = process.argv.indexOf("--base");
+const base = argBase > -1 ? process.argv[argBase + 1] : "origin/main";
+const bail = (msg) => { console.error("floor-guard: " + msg); process.exit(2); };
+if (!base) bail("--base needs a ref");
+const argHead = process.argv.indexOf("--head");
+const head = argHead > -1 ? process.argv[argHead + 1] : null;
+if (argHead > -1 && !head) bail("--head needs a ref");
+
+const git = (args) => {
+  try { return execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 256 * 1024 * 1024 }); }
+  catch { return null; }
+};
+
+const top = git(["rev-parse", "--show-toplevel"])?.trim();
+if (!top) bail("not inside a git work tree");
+process.chdir(top);
+
+const mergeBase = git(["merge-base", base, head ?? "HEAD"])?.trim();
+if (!mergeBase) bail("no merge base between " + base + " and " + (head ?? "HEAD"));
+
+const diff = git(["-c", "core.quotepath=off", "diff", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", "--unified=0", mergeBase, ...(head ? [head] : []), "--"]);
+if (diff === null) bail("could not diff against " + mergeBase);
+const untrackedList = head ? "" : git(["-c", "core.quotepath=off", "ls-files", "--others", "--exclude-standard"]);
+if (untrackedList === null) bail("could not list untracked files");
+
+const added = [], removed = [], deleted = [];
+const pathOf = (s) => s.replace(/^[ab]\//, "").replace(/\t$/, "");
+let file = "", oldFile = "", inHeader = false, oldLine = 0, newLine = 0;
+for (const line of diff.split("\n")) {
+  if (line.startsWith("diff ")) inHeader = true;
+  else if (line.startsWith("@@")) {
+    inHeader = false;
+    const m = /^@@ -(\d+)(?:,\d+)? \+(\d+)/.exec(line);
+    if (m) { oldLine = Number(m[1]); newLine = Number(m[2]); }
+  } else if (inHeader) {
+    if (line.startsWith("--- ")) oldFile = pathOf(line.slice(4));
+    else if (line.startsWith("+++ ")) {
+      const newFile = pathOf(line.slice(4));
+      file = newFile === "/dev/null" ? oldFile : newFile;
+      if (newFile === "/dev/null") deleted.push(file);
+    }
+  } else if (line.startsWith("+")) added.push({ file, line: newLine++, text: line.slice(1) });
+  else if (line.startsWith("-")) removed.push({ file: oldFile, line: oldLine++, text: line.slice(1) });
+  else if (line.startsWith(" ")) { oldLine++; newLine++; }
+}
+
+// Untracked files count as fully added. Read directly so this works on Windows too.
+for (const f of untrackedList.split("\n").filter(Boolean)) {
+  let text;
+  try { text = readFileSync(f, "utf8"); } catch { bail("could not read untracked file " + f); }
+  if (text.includes("\0")) continue; // binary
+  text.split(/\r?\n/).forEach((t, i) => added.push({ file: f, line: i + 1, text: t }));
+}
+
+// Extend these per ecosystem.
+const SUPPRESSIONS = /@ts-ignore|@ts-nocheck|@ts-expect-error|eslint-disable|biome-ignore|oxlint-disable|#\s*noqa|#\s*type:\s*ignore|#\s*pyright:\s*ignore|istanbul ignore|c8 ignore|v8 ignore|nosemgrep|gitleaks:allow|Stryker disable|#\[allow\(|\/\/\s*nolint|@SuppressWarnings/;
+const STUBS = /not\s+implemented|unimplemented!\(|todo!\(|\bTODO\b|\bFIXME\b/i;
+// Matched against runs of added lines, because these usually span more than one.
+const EMPTY_HANDLERS = /catch\s*(\(\s*\w*\s*\))?\s*\{\s*\}|except[^:\n]*:\s*pass\b/gi;
+const SKIPS = /\.(skip|todo|only)\s*\(|\bx(it|describe|test)\s*\(|@pytest\.mark\.(skip|xfail)|\bt\.Skip\(|#\[ignore\]|@Disabled\b|@Ignore\b/;
+const ASSERTS = /\b(expect|assert\w*|should|toBe\w*|toEqual|toThrow\w*|require\.\w+)\b/;
+const isTest = (f) => /(^|\/)(__tests__|tests?|spec)\//.test(f) || /\.(test|spec)\.|_test\.|(^|\/)test_/.test(f);
+
+const findings = [];
+const flag = (rule, where) => findings.push({ rule, where });
+for (const l of added) {
+  const where = `${l.file}:${l.line}`;
+  if (SUPPRESSIONS.test(l.text)) flag("silenced-checker", where);
+  if (STUBS.test(l.text)) flag("unfinished-work", where);
+  if (SKIPS.test(l.text)) flag("test-made-easier", where);
+}
+const blocks = [];
+for (const l of added) {
+  const block = blocks.at(-1);
+  if (block && block.file === l.file && block.line + block.texts.length === l.line) block.texts.push(l.text);
+  else blocks.push({ file: l.file, line: l.line, texts: [l.text] });
+}
+for (const b of blocks) {
+  const text = b.texts.join("\n");
+  for (const m of text.matchAll(EMPTY_HANDLERS)) {
+    const where = `${b.file}:${b.line + text.slice(0, m.index).split("\n").length - 1}`;
+    if (!findings.some((f) => f.rule === "unfinished-work" && f.where === where)) flag("unfinished-work", where);
+  }
+}
+for (const f of deleted) if (isTest(f)) flag("test-deleted", `${f} (file deleted)`);
+// Net loss only: an edited assertion shows as one removed + one added line, which is fine.
+const assertCount = (lines, f) => lines.filter((l) => l.file === f && ASSERTS.test(l.text)).length;
+for (const f of new Set(removed.map((l) => l.file))) {
+  if (!isTest(f) || deleted.includes(f)) continue;
+  const lost = assertCount(removed, f) - assertCount(added, f);
+  if (lost > 0) {
+    const first = removed.find((l) => l.file === f && ASSERTS.test(l.text));
+    flag("assertion-removed", `${f}:${first.line} (base, net ${lost} fewer)`);
+  }
+}
+
+if (findings.length === 0) { console.log("floor-guard: clean"); process.exit(0); }
+console.log(`floor-guard: ${findings.length} finding(s)`);
+for (const f of findings) console.log(`  [${f.rule}] ${f.where}`);
+process.exit(1);

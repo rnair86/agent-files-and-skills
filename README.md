@@ -7,6 +7,7 @@ AGENTS.md                  rules for working on this repo (agent-facing, not ins
 AgentFiles/AGENTS.md       global rules        -> ~/.agents/AGENTS.md (symlink)
 AGENTS.local.template.md   copied once to      ~/.agents/AGENTS.local.md (not tracked)
 skills/<name>/SKILL.md     one junction each   -> ~/.agents/skills/<name>, ~/.gemini/config/skills/<name>
+  references/, scripts/    optional, loaded or run on demand (review-diff has both)
 hooks/                     junction            -> ~/.agents/hooks
   guard.mjs                the guard (single source of truth for all rules)
   guard.test.mjs           72 block/allow cases
