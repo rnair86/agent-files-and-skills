@@ -36,7 +36,7 @@ If a finding conflicts with a decision the user made, stop and ask the user rath
 ## 4. Fix
 1. Order by severity: Critical, then Required, then the Nits and Optionals you accepted. Within a severity, smallest change first.
 2. One finding at a time. Run the related test after each fix, then the full suite, lint, and build at the end.
-3. A fix that changes code behind a `prove-it-works` proof means re-running that proof.
+3. If a fix affects verified behavior, follow **Refresh Evidence** in `prove-it-works`.
 
 ## 5. Report
 List each finding ID with its outcome: `Fixed: <what changed, file:line>`, `Rejected: <evidence>`, or `Can't verify: <what's missing>`. Put rejected and unverified findings in the PR's Review Notes.

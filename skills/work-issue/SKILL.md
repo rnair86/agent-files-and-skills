@@ -74,9 +74,13 @@ Plan before writing code, and keep the context lean.
 - After each increment and stage, update the plan with decisions, changed files, check results, proof locations, reviewed SHA, PR link, open questions, and next action as applicable.
 
 ## 5. Prove It Works
-Load and follow `prove-it-works`. Use the ticket's acceptance criteria and `<id>`. Include the bug reproduction evidence from step 3 when applicable.
+Run steps 1–4 of `prove-it-works` with the ticket's acceptance criteria and `<id>`. Include the bug reproduction evidence from step 3 when applicable. Keep evidence local through re-review.
 
-Complete the evidence table before review. Every acceptance criterion must have proof or a `not run` row with the reason.
+Complete the evidence table before review. Apply the verification verdict before review and after each evidence refresh:
+
+- `Failed`: resolve failures caused by the change and rerun affected scenarios. Report unrelated or uncertain failures separately for user direction before proceeding.
+- `Incomplete`: report the gaps and obtain user approval to proceed with those gaps. Record approval in the plan. Ask again only for new or changed gaps.
+- `Verified`: continue to review.
 
 ## 6. Review
 - Stage only intended changes, inspect the staged diff, and commit. Keep proof artifacts in the scratchpad so untracked files cannot enter the review snapshot. Resolve any remaining changes before review.
@@ -86,7 +90,7 @@ Complete the evidence table before review. Every acceptance criterion must have 
 - List any findings you reject in the PR, by finding ID with the evidence.
 
 ## 7. Pull Request
-- Confirm the evidence table from step 5 is current.
+- Confirm the step 5 evidence and verification verdict are current and any required approval covers the remaining gaps.
 - Verify `git status --porcelain` is empty and `git rev-parse HEAD` matches the final reviewed SHA. If either check fails, return to step 6. Push the feature branch and confirm its remote SHA matches HEAD before opening a PR against `<base>`.
 - Title: GitHub `<type>: <summary> (#<id>)` | Jira `<type>(<PROJ-123>): <summary>`
 - Body:
@@ -97,11 +101,13 @@ Closes #<id> (or PROJ-123). What changed and why.
 ## Changes Made
 ## Key Issues Faced        (or "None")
 ## Changes to the Original Plan   (or "None")
-## Testing & Verification  (commands + results, plus the evidence table and proof links from step 5)
+## Testing & Verification  (commands + results, plus the evidence table and proof links)
 ## Review Notes            (risks, rejected findings, follow-ups, or "None")
 ```
 
+- Once the PR exists, run **Publish Evidence** from `prove-it-works` for the PR only. Update Testing & Verification with the current table and proof links.
+
 ## 8. After Merge
 1. Confirm the PR merged and the issue worktree has no unsaved work or needed artifacts. Unless the user already authorized removal, ask first. Only with approval, run `git worktree remove <actual-worktree-path>` from the primary checkout using the issue worktree's listed path. If declined, retain the worktree and continue.
-2. Post a retrospective comment covering what was done, changes from the plan, issues faced and fixes, how it was verified (with screenshots if relevant), and any other notes. Include the evidence table and full redacted `.log` files. Attach them to the Jira ticket or link them from the `proof/<id>` branch in the GitHub issue comment, even if the PR already closed the issue.
+2. Run **Publish Evidence** from `prove-it-works` for the ticket only, even if the PR already closed it. Include the table and full redacted log attachments or links in one retrospective comment covering what changed, deviations from the plan, issues and fixes, verification, and relevant screenshots.
 3. Move the issue to `Done` or its equivalent. On GitHub, close the issue if it is still open.
