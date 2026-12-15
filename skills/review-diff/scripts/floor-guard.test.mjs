@@ -69,5 +69,17 @@ check("a bad --head cannot run (exit 2)", r.status === 2, r);
 r = run(other.dir, "--head");
 check("--head without a ref cannot run (exit 2)", r.status === 2, r);
 
+const prose = "Do not use eslint-disable. TODO list app.\n\n```js\ntry { g() } catch {}\n```\n";
+r = run(repo({ "docs/guide.md": prose, "README.MD": prose, "notes.markdown": prose }).dir);
+check("skips committed Markdown files", r.status === 0, r);
+
+const docs = repo({ "a.js": "const x = 1;\n" });
+docs.write({ "draft.md": prose });
+r = run(docs.dir);
+check("skips untracked Markdown files", r.status === 0, r);
+
+r = run(repo({ "guide.md": prose, "a.js": "// TODO\n" }).dir);
+check("still flags code next to Markdown", r.status === 1 && r.stdout.includes("a.js:1") && !r.stdout.includes(".md"), r);
+
 rmSync(root, { recursive: true, force: true });
 process.exit(failed ? 1 : 0);

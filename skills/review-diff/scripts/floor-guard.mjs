@@ -36,6 +36,8 @@ if (untrackedList === null) bail("could not list untracked files");
 
 const added = [], removed = [], deleted = [];
 const pathOf = (s) => s.replace(/^[ab]\//, "").replace(/\t$/, "");
+// Markdown is prose: words like TODO or eslint-disable there are not code.
+const isMarkdown = (f) => /\.(md|markdown)$/i.test(f);
 let file = "", oldFile = "", inHeader = false, oldLine = 0, newLine = 0;
 for (const line of diff.split("\n")) {
   if (line.startsWith("diff ")) inHeader = true;
@@ -50,13 +52,13 @@ for (const line of diff.split("\n")) {
       file = newFile === "/dev/null" ? oldFile : newFile;
       if (newFile === "/dev/null") deleted.push(file);
     }
-  } else if (line.startsWith("+")) added.push({ file, line: newLine++, text: line.slice(1) });
+  } else if (line.startsWith("+")) { if (!isMarkdown(file)) added.push({ file, line: newLine, text: line.slice(1) }); newLine++; }
   else if (line.startsWith("-")) removed.push({ file: oldFile, line: oldLine++, text: line.slice(1) });
   else if (line.startsWith(" ")) { oldLine++; newLine++; }
 }
 
 // Untracked files count as fully added. Read directly so this works on Windows too.
-for (const f of untrackedList.split("\n").filter(Boolean)) {
+for (const f of untrackedList.split("\n").filter((f) => f && !isMarkdown(f))) {
   let text;
   try { text = readFileSync(f, "utf8"); } catch { bail("could not read untracked file " + f); }
   if (text.includes("\0")) continue; // binary
