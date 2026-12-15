@@ -20,3 +20,5 @@ Master copy of the user's agent setup. These rules apply only when working on th
 - Edits to skills, `AgentFiles/AGENTS.md`, and `guard.mjs` apply on the next agent session with no re-run.
 - Re-run `scripts/install.ps1` (or `scripts/install-wsl.sh`) after adding a skill, or after editing `hooks/codex-guard.rules` or `hooks/opencode-plugin.js`, because those two are copied.
 - The installer changes links and config in the user's home folder. Preview with `pwsh -File scripts/install.ps1 -WhatIf` first, and ask before running it for real.
+
+

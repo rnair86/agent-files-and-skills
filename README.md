@@ -15,31 +15,73 @@ hooks/                     junction            -> ~/.agents/hooks
   opencode-plugin.js       OpenCode plugin (imports guard.mjs)
 setup/wire-hooks.mjs       adds the guard to each agent's config (shared by both installers)
 .claude-plugin/            Claude Code marketplace + plugin (serves skills/)
-scripts/install.ps1, install-wsl.sh   installers
+scripts/install.ps1, install-wsl.sh   interactive installers
+scripts/uninstall.ps1, uninstall-wsl.sh, uninstall.mjs  selective uninstallers
+scripts/uninstall.test.mjs              isolated uninstaller tests
+scripts/agent-files/, skills/, hooks/  component installers for Windows and WSL
+scripts/common.ps1, common.sh          shared installer helpers
 ```
 
 ## Install
 
-Windows (PowerShell 7, Node.js on PATH):
+Windows (PowerShell 7 and Bun or Node.js on PATH; Bun is preferred):
 ```powershell
 cd "D:\Agent Skills"
-git init; git add -A; git commit -m "chore: initial agent setup"
-pwsh -File .\scripts\install.ps1 -WhatIf   # preview
-pwsh -File .\scripts\install.ps1
-node .\hooks\guard.test.mjs        # expect: all 72 cases pass
+pwsh -File .\scripts\install.ps1 -Component all -WhatIf   # preview
+pwsh -File .\scripts\install.ps1                       # choose a component
+bun .\hooks\guard.test.mjs         # or node; expect: all 72 cases pass
 ```
 
-WSL (needs `node` inside WSL):
+WSL (needs `bun` or `node` inside WSL; Bun is preferred):
 ```bash
-bash "/mnt/d/Agent Skills/scripts/install-wsl.sh"
+bash "/mnt/d/Agent Skills/scripts/install-wsl.sh" all --dry-run  # preview
+bash "/mnt/d/Agent Skills/scripts/install-wsl.sh"                # choose a component
 ```
 
-Then:
+Choose agent files, skills, hooks, or all from the menu. To skip the menu, pass `-Component agent-files`, `-Component skills`, `-Component hooks`, or `-Component all` on Windows; on WSL pass `agent-files`, `skills`, `hooks`, or `all` as the first argument. Each component can also be run directly from its folder. Hooks installation creates the guard link and configures hooks; skills installation also handles the Claude plugin.
+
+After installing hooks:
 1. Codex: run `codex`, open `/hooks`, trust the new `PreToolUse` hook. Codex skips changed hooks until trusted.
 2. Restart every open agent session. Hooks load at session start.
 3. Run the canary test below in each agent.
 
 Re-run the installer after adding a skill. Edits to existing skills, `AgentFiles/AGENTS.md`, and `guard.mjs` apply on the next session with no re-run. Exception: `codex-guard.rules` and `opencode-plugin.js` are copied, so re-run after editing those two.
+
+The installer selects Bun when available, otherwise Node.js, and updates its existing hook commands to use that runtime. The selected runtime must remain available on the PATH of each agent that runs the hooks; Windows and WSL need their own runtime installation. For environments with a restricted PATH, use the runtime's full path in the affected hook command.
+
+## Scripts
+
+The installer can be re-run. It backs up existing files or folders before replacing them with links; it replaces links that point elsewhere without deleting their targets.
+
+| Scripts | Purpose |
+| --- | --- |
+| `scripts/install.ps1`, `scripts/install-wsl.sh` | Show the component menu or run the component named on the command line. `all` runs agent files, skills, then hooks. |
+| `scripts/agent-files/install.ps1`, `install.sh` | Link the global `AGENTS.md` and create `AGENTS.local.md` from the template if it does not exist. On Windows, the file link needs Developer Mode or administrator privileges. |
+| `scripts/skills/install.ps1`, `install.sh` | Link each repo skill into the agent skill folders, remove stale repo skill links, and set up the Claude plugin when its marketplace is not registered. |
+| `scripts/hooks/install.ps1`, `install.sh` | Link the guard folder, select Bun or Node, and run hook configuration. This component requires a runtime even when installed separately. |
+| `scripts/common.ps1`, `common.sh` | Shared link and backup helpers used by the component installers. They are not entry points. |
+| `setup/wire-hooks.mjs` | Add or update managed hook commands in installed agents' configuration and copy the Codex rules and OpenCode plugin. It backs up configuration files before writing. |
+| `scripts/uninstall.ps1`, `uninstall-wsl.sh` | Show the uninstall menu or pass a named component to the uninstaller. They select Bun first, then Node. |
+| `scripts/uninstall.mjs` | Remove recognized links and hook entries for the chosen component; invoked by the uninstall launchers. |
+| `scripts/uninstall.test.mjs` | Test uninstall preview, selective hook removal, configuration backup, and rerunning using an isolated temporary home. Run with `bun scripts/uninstall.test.mjs` or `node scripts/uninstall.test.mjs`. |
+
+For example, preview just skills or hooks without the menu:
+
+```powershell
+pwsh -File .\scripts\install.ps1 -Component skills -WhatIf
+pwsh -File .\scripts\uninstall.ps1 -Component hooks -WhatIf
+```
+
+```bash
+bash scripts/install-wsl.sh skills --dry-run
+bash scripts/uninstall-wsl.sh hooks --dry-run
+```
+
+## Uninstall
+
+Preview with `pwsh -File .\scripts\uninstall.ps1 -Component all -WhatIf` on Windows or `bash scripts/uninstall-wsl.sh all --dry-run` on WSL. Omit the component to choose from a menu. Use the same component names as the installer. Both uninstallers need Bun or Node.js in their environment.
+
+The uninstaller removes links pointing into this repo and its recognized hook entries, backing up configuration files before editing them. It attempts to uninstall the Claude plugin when Claude Code reports it installed. It keeps the marketplace registration, `AGENTS.local.md`, existing backups, unrelated settings, Cursor deny-list entries, and copied hook files that have been modified. If an unrecognized hook still references `guard.mjs`, the guard link is retained. Restart agent sessions after uninstalling.
 
 ## Where each agent gets what
 

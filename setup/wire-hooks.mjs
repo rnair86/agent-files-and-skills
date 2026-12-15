@@ -1,5 +1,5 @@
 // Adds the destructive-command guard to each installed agent's config. Safe to re-run.
-// Usage: node setup/wire-hooks.mjs [--dry-run]
+// Usage: bun setup/wire-hooks.mjs [--runtime bun|node] [--dry-run]
 // Only touches tools whose config folder already exists. Backs up every file before changing it.
 import { existsSync, readFileSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
@@ -7,14 +7,33 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const DRY = process.argv.includes("--dry-run");
+const runtimeIndex = process.argv.indexOf("--runtime");
+const runtime = runtimeIndex < 0 ? "node" : process.argv[runtimeIndex + 1];
+if (!["bun", "node"].includes(runtime)) throw new Error("--runtime must be bun or node");
 const HOME = homedir();
 const WIN = process.platform === "win32";
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GUARD = join(HOME, ".agents", "hooks", "guard.mjs").replaceAll("\\", "/");
 const XDG = process.env.XDG_CONFIG_HOME || join(HOME, ".config");
 const STAMP = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
-const cmd = (format) => `node "${GUARD}" --format ${format}`;
+const cmd = (format) => `${runtime} "${GUARD}" --format ${format}`;
 const hasGuard = (x) => JSON.stringify(x ?? null).includes("guard.mjs");
+
+// Update only commands written by this installer, preserving other hook settings.
+function updateRuntime(value) {
+  if (!value || typeof value !== "object") return false;
+  let changed = false;
+  for (const [key, child] of Object.entries(value)) {
+    if ((key === "command" || key === "commandWindows") && typeof child === "string") {
+      const match = child.match(/^(?:node|bun) "([^"]*[/\\]\.agents[/\\]hooks[/\\]guard\.mjs)" --format (claude|codex|cursor|agy|muse)$/);
+      if (match) {
+        const updated = `${runtime} "${match[1]}" --format ${match[2]}`;
+        if (updated !== child) { value[key] = updated; changed = true; }
+      }
+    } else if (updateRuntime(child)) changed = true;
+  }
+  return changed;
+}
 
 // Each JSON edit returns true if it changed cfg.
 const jsonEdits = [
@@ -91,7 +110,9 @@ for (const t of jsonEdits) {
     try { cfg = JSON.parse(readFileSync(t.file, "utf8").replace(/^﻿/, "")); }
     catch { console.log(`MANUAL   ${t.tool}: ${t.file} is not plain JSON. Add the snippet from README by hand.`); continue; }
   }
-  if (!t.edit(cfg)) { console.log(`ok       ${t.tool}: already wired`); continue; }
+  const runtimeChanged = updateRuntime(cfg);
+  const configChanged = t.edit(cfg);
+  if (!runtimeChanged && !configChanged) { console.log(`ok       ${t.tool}: already wired`); continue; }
   write(t.file, JSON.stringify(cfg, null, 2) + "\n");
   console.log(`${DRY ? "would add" : "added   "} ${t.tool}: ${t.file}`);
 }
