@@ -113,3 +113,17 @@ Muse Code `~/.config/muse/settings.json` (add under `hooks`):
 ## Another machine
 
 Claude Code: `claude plugin marketplace add <github-user>/<repo>` then `claude plugin install agent-skills@rohit-agent-skills`. For everything else, clone the repo and run the installer.
+
+## Credits
+
+These skills borrow ideas and structure from three MIT-licensed projects. Thank you to their authors.
+
+- [mattpocock/skills](https://github.com/mattpocock/skills): review axes, spec traceability, the smell baseline, and the `writing-for-agents` guidance used to edit these skills.
+- [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills): severity levels, security and hardening checks, the mutation check, and the floor guard. `skills/review-diff/scripts/floor-guard.mjs` is adapted from `constraint-driven-development`.
+- [obra/superpowers](https://github.com/obra/superpowers): `receiving-code-review`, the basis of `act-on-review`, and `requesting-code-review`, the source of spec silence and "declined to judge".
+
+Their copyright notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
