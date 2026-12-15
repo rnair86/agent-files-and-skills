@@ -65,14 +65,39 @@ for (const f of untrackedList.split("\n").filter((f) => f && !isMarkdown(f))) {
   text.split(/\r?\n/).forEach((t, i) => added.push({ file: f, line: i + 1, text: t }));
 }
 
-// Extend these per ecosystem.
-const SUPPRESSIONS = /@ts-ignore|@ts-nocheck|@ts-expect-error|eslint-disable|biome-ignore|oxlint-disable|#\s*noqa|#\s*type:\s*ignore|#\s*pyright:\s*ignore|istanbul ignore|c8 ignore|v8 ignore|nosemgrep|gitleaks:allow|Stryker disable|#\[allow\(|\/\/\s*nolint|@SuppressWarnings/;
-const STUBS = /not\s+implemented|unimplemented!\(|todo!\(|\bTODO\b|\bFIXME\b/i;
+// Covers TS/JS, Python, Go, Rust, Kotlin/Java, and C#. Extend these per ecosystem.
+const SUPPRESSIONS = new RegExp([
+  /@ts-ignore|@ts-nocheck|@ts-expect-error|eslint-disable|biome-ignore|oxlint-disable/,  // TS/JS
+  /#\s*noqa|#\s*type:\s*ignore|#\s*pyright:\s*ignore|#\s*pylint:\s*disable|#\s*pragma:\s*no\s*cover/,  // Python
+  /\/\/\s*nolint|\/\/\s*lint:ignore|#nosec/,  // Go
+  /#!?\[allow\(/,  // Rust
+  /@SuppressWarnings|@(file:)?Suppress\(|@SuppressLint\(|ktlint-disable/,  // Kotlin/Java
+  /#pragma\s+warning\s+disable|\[SuppressMessage\(|ReSharper\s+disable|\[ExcludeFromCodeCoverage/,  // C#
+  /istanbul ignore|c8 ignore|v8 ignore|nosemgrep|gitleaks:allow|Stryker disable/,  // coverage and scanners
+].map((r) => r.source).join("|"));
+// TODO and FIXME count only in a comment, so names like `todo` and strings like "TODO list" pass.
+const STUBS = /not\s+implemented|unimplemented!\(|todo!\(|\bTODO\(|NotImplementedError|NotImplementedException|(\/\/|\/\*|#|^\s*\*|--\s|<!--).*\b(TODO|FIXME)\b/;
 // Matched against runs of added lines, because these usually span more than one.
 const EMPTY_HANDLERS = /catch\s*(\(\s*\w*\s*\))?\s*\{\s*\}|except[^:\n]*:\s*pass\b/gi;
-const SKIPS = /\.(skip|todo|only)\s*\(|\bx(it|describe|test)\s*\(|@pytest\.mark\.(skip|xfail)|\bt\.Skip\(|#\[ignore\]|@Disabled\b|@Ignore\b/;
-const ASSERTS = /\b(expect|assert\w*|should|toBe\w*|toEqual|toThrow\w*|require\.\w+)\b/;
-const isTest = (f) => /(^|\/)(__tests__|tests?|spec)\//.test(f) || /\.(test|spec)\.|_test\.|(^|\/)test_/.test(f);
+const SKIPS = new RegExp([
+  /\.(skip|todo|only|skipIf)\s*\(|\bx(it|describe|test|context|should)\s*\(/,  // JS test runners, Kotest
+  /@pytest\.mark\.(skip|xfail)|\bpytest\.skip\(|@unittest\.skip|\.skipTest\(/,  // Python
+  /\bt\.Skip(Now|f)?\(/,  // Go
+  /#\[ignore\b/,  // Rust
+  /@Disabled\b|@Ignore\b|\.config\([^)]*enabled\s*=\s*false/,  // Kotlin/Java
+  /\bSkip\s*=\s*"|\[Ignore\b|\[Explicit\b/,  // C#
+].map((r) => r.source).join("|"));
+const ASSERTS = /\b(expect|assert\w*|Assert\.\w+|should\w*|Should|toBe\w*|toEqual|toThrow\w*|require\.\w+|t\.(Errorf?|Fatalf?))\b/;
+// An exact check replaced by a loose one, in the same test file.
+const EXACT = /\.(toBe|toEqual|toStrictEqual|toMatchObject|toHaveLength|isEqualTo)\(|\bassert\.(equal|strictEqual|deepEqual|deepStrictEqual)\(|\bassert(Equals?|That)\b|\bassert_(eq|ne)!|\b(assert|require)\.(Equal|Equalf|EqualValues|Exactly|JSONEq)\(|\bAssert\.(Equal|AreEqual|Same|AreSame)\(|\bshouldBe\b|\.Should\(\)\.(Be|BeEquivalentTo)\(|^\s*assert\s.*(==|!=)/;
+const LOOSE = /\.(toBeTruthy|toBeDefined|toBeFalsy|toBeTypeOf|isNotNull|isTrue)\(|\.not\.(toBeNull|toBeUndefined)\(|\bassert\.ok\(|\bassert\(\s*\w+\s*\)|\bassert(True|False|NotNull|IsNotNone|IsNotNull|IsInstance)\(|\b(assert|require)\.(NotNil|NotEmpty|True|NoError)\(|\bAssert\.(NotNull|True|IsNotNull|IsTrue|NotEmpty)\(|shouldNotBeNull|shouldNotBe\s+null|\.Should\(\)\.(NotBeNull|BeTrue)\(|^\s*assert\s+[^=!<>]*$|\bassert!\((?![^;]*==)[^;]*\)/;
+// Production code that behaves differently under a test runner.
+const TEST_ENV = /\bprocess\.env\.(JEST_WORKER_ID|VITEST\w*|NODE_TEST_CONTEXT)\b|NODE_ENV\s*[!=]==?\s*["']test["']|["']test["']\s*[!=]==?\s*process\.env\.NODE_ENV|PYTEST_CURRENT_TEST|["']pytest["']\s+in\s+sys\.modules|\btesting\.Testing\(\)|\bcfg!\(test\)/;
+const isTestSetup = (f) => /(^|\/)(conftest\.py|setupTests\.\w+)$|(jest|vitest|playwright|karma)\.config\.\w+$/.test(f);
+const CONFIG_LOOSENED = /continue-on-error:\s*true|allow_failure:\s*true|\|\|\s*(true|exit 0)\b|--passWithNoTests|--no-verify|"strict"\s*:\s*false|-DskipTests/;
+const isLintConfig = (f) => /(^|\/)[^/]*(eslint|biome|oxlint|ruff|golangci|detekt|tslint)[^/]*$/i.test(f);
+const LINT_OFF = /["']?[\w@/-]+["']?\s*:\s*(["']off["']|0)\s*,?\s*$/;
+const isTest = (f) => /(^|\/)(__tests__|tests?|spec)\//.test(f) || /\.(test|spec)\.|_test\.|(^|\/)test_|_spec\.rb$|(Test|Tests|Spec)\.(kt|kts|java|cs|scala|groovy)$/.test(f);
 
 const findings = [];
 const flag = (rule, where) => findings.push({ rule, where });
@@ -81,6 +106,8 @@ for (const l of added) {
   if (SUPPRESSIONS.test(l.text)) flag("silenced-checker", where);
   if (STUBS.test(l.text)) flag("unfinished-work", where);
   if (SKIPS.test(l.text)) flag("test-made-easier", where);
+  if (!isTest(l.file) && !isTestSetup(l.file) && TEST_ENV.test(l.text)) flag("test-special-case", where);
+  if (CONFIG_LOOSENED.test(l.text) || (isLintConfig(l.file) && LINT_OFF.test(l.text))) flag("config-loosened", where);
 }
 const blocks = [];
 for (const l of added) {
@@ -105,6 +132,10 @@ for (const f of new Set(removed.map((l) => l.file))) {
     const first = removed.find((l) => l.file === f && ASSERTS.test(l.text));
     flag("assertion-removed", `${f}:${first.line} (base, net ${lost} fewer)`);
   }
+  const count = (lines, re) => lines.filter((l) => l.file === f && re.test(l.text)).length;
+  const exactLost = count(removed, EXACT) - count(added, EXACT);
+  const loose = added.find((l) => l.file === f && LOOSE.test(l.text));
+  if (exactLost > 0 && loose) flag("assertion-weakened", `${f}:${loose.line} (net ${exactLost} exact check(s) lost)`);
 }
 
 if (findings.length === 0) { console.log("floor-guard: clean"); process.exit(0); }
