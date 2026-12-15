@@ -114,6 +114,14 @@ Muse Code `~/.config/muse/settings.json` (add under `hooks`):
 
 Claude Code: `claude plugin marketplace add <github-user>/<repo>` then `claude plugin install agent-skills@rohit-agent-skills`. For everything else, clone the repo and run the installer.
 
+## Choosing reviewers
+
+`review-diff` uses its own subagents unless the request, a calling skill, or a rules file asks for reviewers from another model family, or it runs in a multi-agent harness such as Herdr or T3 Code. To pick the reviewers yourself, name them in the request or add a line like this to `AGENTS.md` or `AGENTS.local.md`, in order of preference:
+
+```
+Reviewers: Codex / <model> / high, Antigravity / <model> / medium
+```
+
 ## Credits
 
 These skills borrow ideas and structure from three MIT-licensed projects. Thank you to their authors.

@@ -20,12 +20,13 @@ If a first-choice agent is out of quota or not installed, use the alternate. If 
 | Features, backend logic | Codex | Claude Code |
 | UI, frontend, visual checks | Cursor Agent | Antigravity |
 | Single-file edits, docs, boilerplate, test scaffolds | Muse Code | Cursor Agent |
-| Code review | Antigravity (high effort) | Codex |
+| Code review | Codex (high effort) | Antigravity (high effort) |
 
 ## Review Rules
-- The reviewer must be a different model family than the author (Claude, GPT, Gemini, Grok, Muse).
-- Review is read-only and covers only `git diff origin/main...HEAD` plus the acceptance criteria. Never pass along the author's reasoning.
-- One reviewer by default. Add a second from a third family for auth, payments, concurrency, or destructive migrations.
+- Run reviews with the `review-diff` skill. It sets the level (Low/Medium/High), the axes, and one reviewer per axis.
+- Every reviewer must be a different model family than the author (Claude, GPT, Gemini, Grok, Muse). At High, use at least two families across the reviewers.
+- Review is read-only and covers only the pinned diff plus the acceptance criteria. Never pass along the author's reasoning. The only write allowed is the mutation check in a separate review worktree.
+- The worker fixing findings loads `act-on-review` first.
 
 ## Delegation
 - Delegate only when parallel worktrees or a cross-model review add clear value.
@@ -39,7 +40,7 @@ If a first-choice agent is out of quota or not installed, use the alternate. If 
 - Orchestrator: Antigravity (medium effort). Use only for tasks that split into 3+ independent parts.
 - Workers: Antigravity (medium effort), one per part, each in its own worktree with a Handoff Contract.
 - The orchestrator plans, delegates, and merges results. It does not write code itself.
-- Review stays cross-family. An Antigravity-built change gets a Codex or Claude Code reviewer.
+- Review stays cross-family. Workers stop before review. The orchestrator runs `review-diff` on each worker's branch, because workers may not start reviewers. An Antigravity-built change gets a Codex or Claude Code reviewer.
 
 ## Handoff Contract
 Required when spawning a worker, launching a Herdr pane, or switching harnesses mid-task (e.g. after a quota limit). Keep each field on its own labeled line. If you write it to a file, keep it out of tracked repo files.
@@ -96,4 +97,4 @@ Return: new SHA, which findings were fixed, command results.
 - Never offer a local doc as an alternative to the tracker.
 - On "BLOCKED: tracker unreachable", fetch the full ticket and comments yourself and re-send the same contract with Ticket Body filled. If you cannot reach the tracker either, stop and ask the user.
 - No conditional scope ("if needed", "if X suffices"). State the rule and its stop condition.
-- Never give reviewers the Context or Current State fields. Reviewers get only the diff and the acceptance criteria.
+- Never give reviewers the Context or Current State fields. Reviewers get only what `review-diff` puts in their briefs.

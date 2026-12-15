@@ -52,11 +52,9 @@ Plan before writing code, and keep the context lean.
 Load the `prove-it-works` skill now and follow it. Use the ticket's acceptance criteria for the evidence table and `<id>` as the ticket id. Keep the "before" output from the bug reproduction in step 3. Do not move to review until every criterion has proof or a stated reason.
 
 ## 6. Review
-- Run one read-only review on `git diff origin/main...HEAD` plus the acceptance criteria, using the Reviewer rule below. Do not pass along your reasoning.
-- Reviewer: use the code review row in `agent-routing`. It must be a different model family than the author (Claude, GPT, Gemini, Grok, Muse).
-- Add a second reviewer from another family if the change touches auth, payments, concurrency, or destructive migrations.
-- Fix valid findings. If a fix changes code behind any proof from step 5, re-run that proof and update the matching evidence rows, as `prove-it-works` describes.
-- List any findings you reject, with the reason, in the PR.
+- Load the `review-diff` skill and run it against `origin/main` with this ticket's acceptance criteria and story points, and ask for cross-family reviewers. It picks the level, the axes, and the reviewers.
+- Act on the findings with the `act-on-review` skill. If a fix changes code behind any proof from step 5, re-run that proof and update the matching evidence rows.
+- List any findings you reject in the PR, by finding ID with the evidence.
 
 ## 7. Pull Request
 - Do not open the PR until the evidence table from step 5 is complete: every acceptance criterion has proof, or a `not run` row with the reason.

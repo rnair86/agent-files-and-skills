@@ -53,11 +53,19 @@ If your rules require a second reviewer for risky areas, `SE` fills that role at
 
 ## 4. Spawn the reviewers
 Launch every reviewer in parallel, each with a fresh context, using the first mode that applies:
-1. **Cross-family**: a rules file (`AGENTS.md`, `CLAUDE.md`, their local variants, or the harness's equivalent) asks for reviewers from a different model family, or you are running inside a multi-agent harness that launches other vendors' agents (Herdr sets `HERDR_ENV=1`; T3 Code offers `delegate_task`; Orca and similar count too). A CLI that happens to be installed does not count on its own. Give each reviewer a different model family from the author, chosen with an `agent-routing` skill if one is installed. Launch through the harness, or the agent's CLI when there is no harness.
+1. **Cross-family**: the user, the skill that called this one, or a rules file (`AGENTS.md`, `CLAUDE.md`, their local variants, or the harness's equivalent) asks for reviewers from a different model family, or you are running inside a multi-agent harness that launches other vendors' agents (Herdr sets `HERDR_ENV=1`; T3 Code offers `delegate_task`; Orca and similar count too). A CLI that happens to be installed does not count on its own. Give each reviewer a different model family from the author. Launch through the harness, or the agent's CLI when there is no harness.
 2. **Own subagents**: spawn your harness's own subagents.
 3. **Single pass**: if you cannot spawn agents at all (for example, you are a worker that may not delegate), run the axes yourself one after another. Finish and write up each axis before starting the next.
 
-A reviewer that replies `BLOCKED` is relaunched one mode down: another family first, then an own subagent. Record the mode each axis ran in for the report.
+Take each reviewer's agent, model, and effort from the first source that names them:
+1. The request, for example "review with Codex, <model>, high effort".
+2. A `Reviewers:` line in a rules file, listing `<agent> / <model> / <effort>` entries in order of preference.
+3. An `agent-routing` skill, if one is installed.
+4. The harness's default.
+
+In cross-family mode, skip any named agent from the author's family and say so in the report.
+
+A reviewer that replies `BLOCKED` is relaunched with the next source's choice, then one mode down: another family first, then an own subagent. Record the mode each axis ran in for the report.
 
 - `<this-skill>` is the folder holding this file. Write it out as an absolute path in every brief, because reviewers start in the repo and cannot resolve `references/`. If a reviewer cannot read outside the repo, paste the file into its brief.
 - Each brief contains: `<base>`, `<sha>`, whether the change is external, both diff commands, the Shared Rules below, its axis brief, and the inputs that axis needs. The `CS` or `CR` brief also gets the Mutation check section. Never pass the author's reasoning, plan, or chat history.

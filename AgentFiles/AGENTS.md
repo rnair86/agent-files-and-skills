@@ -57,5 +57,7 @@ If the skill cannot be loaded, ask in this shape: `**Question:**` and `**Context
 - `write-ticket`: creating or rewriting a ticket or issue.
 - `agent-routing`: picking a model or agent, delegating work, code review, or handing off between harnesses.
 - `ask-question`: asking the user any question or clarification. It routes to `explain-further` and `discuss-further`.
+- `review-diff`: reviewing a diff, branch, or PR, including the review step of `work-issue`.
+- `act-on-review`: acting on review findings as the author, from any reviewer.
 
 Machine-specific details (OS, shell, installed tools, harness config) are in `~/.agents/AGENTS.local.md`.
