@@ -17,10 +17,10 @@ If a first-choice agent is out of quota or not installed, use the alternate. If 
 | :--- | :--- | :--- |
 | Orchestration, task breakdown | Codex | Antigravity |
 | Repo discovery, logs, large context | Antigravity (medium-high effort) | Antigravity |
-| Features, backend logic | Codex | Claude Code |
-| UI, frontend, visual checks | Cursor Agent | Antigravity |
+| Features, backend logic | Claude Code | Antigravity |
+| UI, frontend, visual checks | Claude Code | Codex |
 | Single-file edits, docs, boilerplate, test scaffolds | Muse Code | Cursor Agent |
-| Code review | Codex (high effort) | Antigravity (high effort) |
+| Code review | Codex | Antigravity  |
 
 ## Review Rules
 - Run reviews with the `review-diff` skill. It sets the level (Low/Medium/High), the axes, and one reviewer per axis.
