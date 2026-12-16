@@ -54,7 +54,7 @@ If your rules require a second reviewer for risky areas, `SE` fills that role at
 - **Proof (optional)**: if the caller provides a `<proof-dir>` (from `prove-it-works`), pass `<proof-dir>/evidence.md` and its artifact paths to `SP` (or to Correctness when `SP` is skipped because no spec exists). Never pass the author's plan, reasoning, or chat history.
 
 ## 4. Spawn the reviewers
-Launch every reviewer in parallel, each with a fresh context, using the first mode that applies. If the user or calling skill explicitly requests **self-review** (same family), skip mode 1 even in a multi-agent harness and start at mode 2.
+Spawn one separate reviewer per axis from the Step 2 table (2 at Low, 3 at Medium, 4 at High) in parallel, each with a fresh context; never collapse multiple axes into a single reviewer. Use the first mode that applies. If the user or calling skill explicitly requests **self-review** (same family), skip mode 1 even in a multi-agent harness and start at mode 2.
 1. **Cross-family**: the user, the skill that called this one, or a rules file (`AGENTS.md`, `CLAUDE.md`, their local variants, or the harness's equivalent) asks for reviewers from a different model family, or you are running inside a multi-agent harness that launches other vendors' agents (Herdr sets `HERDR_ENV=1`; T3 Code offers `delegate_task`; Orca and similar count too). A CLI that happens to be installed does not count on its own. Give each reviewer a different model family from the author. Launch through the harness, or the agent's CLI when there is no harness.
 2. **Own subagents**: spawn your harness's own subagents.
 3. **Single pass**: if you cannot spawn agents at all (for example, you are a worker that may not delegate), run the axes yourself one after another. Finish and write up each axis before starting the next.
@@ -70,7 +70,17 @@ In cross-family mode, skip any named agent from the author's family and say so i
 A reviewer that replies `BLOCKED` is relaunched with the next source's choice, then one mode down: another family first, then an own subagent, then single pass. If an axis still cannot run, report it as `BLOCKED` and set the verdict to `Request changes`. Record the mode each axis ran in for the report.
 
 - `<this-skill>` is the folder holding this file. Write it out as an absolute path in every brief, because reviewers start in the repo and cannot resolve `references/`. If a reviewer cannot read outside the repo, paste the file into its brief.
-- Each brief contains: `<base>`, `<sha>`, whether the change is external, both diff commands, the Shared Rules below, its axis brief, and the inputs that axis needs. The `CS` or `CR` brief also gets the Mutation check section. Never pass the author's reasoning, plan, or chat history.
+- Paste `Shared rules`, the matching axis brief (with absolute `<this-skill>/references/...` paths), and `Mutation check` (`CS`/`CR` only) verbatim into each brief; never paraphrase or omit checklist paths, finding ID prefixes, or the one-line format. Pass exact absolute paths for `<proof-dir>/evidence.md` and its artifacts. Never pass the author's reasoning, plan, or chat history.
+
+```
+Axis: <axis name> (<prefix>)
+Pinned diff: <base> .. <sha> | External: <yes|no> | Re-review: <no | since <old-sha>, next ID <prefix><n>>
+Diff commands: <the two git commands from step 1>
+Shared rules: <paste Shared rules verbatim>
+Axis brief: <paste this axis's brief verbatim, with absolute <this-skill>/references/ path>
+Mutation check: <CS/CR only: paste Mutation check verbatim; otherwise omit>
+Inputs: <Spec + absolute <proof-dir>/evidence.md + artifact paths (SP) | Floor guard output (QA/CS/CR) | Standards sources (ST/QA)>
+```
 
 ### Shared rules (paste into every brief)
 - First run `git rev-parse --verify <sha>`. If the command is denied or fails, reply only `BLOCKED: <the error>` and stop. An empty review is never a result.
