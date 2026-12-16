@@ -3,15 +3,18 @@
 Master copy of the user's agent setup. These rules apply only when working on this repo. The global rules live in `AgentFiles/AGENTS.md`, which is symlinked to `~/.agents/AGENTS.md` and already loaded for you.
 
 ## Layout
-- `AgentFiles/AGENTS.md`: the global rules. Edit here, never through the `~/.agents` link.
+- `AgentFiles/AGENTS.md`: the global rules. Edit this file directly rather than the `~/.agents` symlink.
 - `skills/<name>/SKILL.md`: one folder per skill, linked into each agent's skills folder.
+- `.agents/skills/review-skill/`: repo-local skill; run it after creating or editing a skill.
 - `hooks/`: the destructive-command guard. `guard.mjs` is the single source of truth for all rules.
-- `scripts/`: the installers. `setup/wire-hooks.mjs` wires the guard into each agent's config.
+- `scripts/`: the installers and uninstaller (`install.ps1`, `install-wsl.sh`, `uninstall.mjs`).
+- `setup/wire-hooks.mjs`: wires the guard into each agent's config.
 - `AGENTS.local.template.md` and `private/` are untracked. Never commit them.
 
 ## Rules
-- After any change to `hooks/`, run `node hooks/guard.test.mjs`. All cases must pass. A new or changed guard rule needs block and allow cases in the same change.
-- `hooks/` has no dependencies and uses Node.js only. Ask before adding one.
+- After changing `hooks/`, run `node hooks/guard.test.mjs` (all cases must pass; new or changed guard rules need block and allow cases in the same change).
+- After changing `scripts/uninstall.mjs`, run `node scripts/uninstall.test.mjs`. After changing `skills/review-diff/scripts/floor-guard.mjs`, run `node skills/review-diff/scripts/floor-guard.test.mjs`.
+- `hooks/` and `scripts/` have no dependencies and use Node.js only.
 - Skills name agents and roles, never model names. Models and effort come from the "Agent - Model Preferences" table in `~/.agents/AGENTS.local.md`.
 - Every skill needs `name` and `description` frontmatter. The description says when to use the skill.
 - Keep the README in step with any change to the layout, install steps, or guard rules.
