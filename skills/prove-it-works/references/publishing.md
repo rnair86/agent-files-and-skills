@@ -9,14 +9,14 @@ GitHub has no public API to attach binary files to PR comments. Publish sanitize
    - Local branch `proof/<id>` exists without a worktree: `git -C <repo-root> worktree add <repo-root>/.worktrees/proof-<id> proof/<id>`.
    - Remote `origin/proof/<id>` exists only: `git -C <repo-root> worktree add --track -b proof/<id> <repo-root>/.worktrees/proof-<id> origin/proof/<id>`.
    - Neither exists: `git -C <repo-root> worktree add --orphan -b proof/<id> <repo-root>/.worktrees/proof-<id>`.
-2. Copy only inspected, sanitized artifacts from `<proof-dir>` into `<repo-root>/.worktrees/proof-<id>/`. Never copy secrets, tokens, cookies, or unredacted logs.
+2. Copy only inspected, sanitized artifacts from `<proof-dir>` into `<repo-root>/.worktrees/proof-<id>/`, preserving paths relative to `<proof-dir>` so run-specific artifacts remain distinct. Never copy secrets, tokens, cookies, or unredacted logs.
 3. Commit and push from `<repo-root>/.worktrees/proof-<id>/`:
    - `git add -A`
    - `git commit -m "chore(proof): publish verification evidence for <id>"`
    - `git push -u origin proof/<id>`
    - Record `<proof-sha>` with `git rev-parse HEAD`.
 4. If step 1 created `<repo-root>/.worktrees/proof-<id>`, remove it (`git -C <repo-root> worktree remove <repo-root>/.worktrees/proof-<id>`). Keep the remote `proof/<id>` branch intact so commit-SHA links remain valid after merge.
-5. Format every published reference with `<proof-sha>`:
+5. Format every published reference with `<proof-sha>` and the artifact's relative path as `<file>`:
    - Screenshots and images (inline embed): `![<label>](https://github.com/<owner>/<repo>/blob/<proof-sha>/<file>?raw=true)`
    - Logs and other files (durable link): `[<file>](https://github.com/<owner>/<repo>/blob/<proof-sha>/<file>)`
 6. Replace every local artifact path in the evidence table with its published link or embed. Reuse existing `<proof-sha>` links when published artifacts are current; after a post-PR refresh, push a new commit to `proof/<id>` and update the PR body with the new `<proof-sha>` links. If `proof/<id>` cannot be pushed (for example, repository permissions or branch protection), stop and report the exact error instead of opening the PR with local paths.

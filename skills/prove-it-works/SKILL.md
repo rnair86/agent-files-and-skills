@@ -24,45 +24,51 @@ For each scenario, use the first available source of expected behavior:
 
 Label inferred expectations in the report and state their assumptions. Never rely solely on the implementation to define the expected result.
 
-If sources conflict or the expected behavior remains ambiguous, ask the user before running the affected scenarios. Mark them `not run` with the unresolved question until clarified. Continue verifying independent scenarios.
+Use `<proof-dir>`: `<harness-scratchpad>/proof/<id>/` (or OS temp dir `<tmp>/proof/<id>/` if the harness has no scratchpad), always outside the git repository. Initialize or resume `evidence.md` using the Verification Context and Evidence Table in step 3 before executing scenarios. Add each planned scenario with status `not run` and its reason (pending execution, unresolved expectation, or missing prerequisite).
 
-Done when every criterion has a concrete expected result or is marked `not run` with an open question.
+If sources conflict or the expected behavior remains ambiguous, record the unresolved question and ask the user before running the affected scenarios. Continue verifying independent scenarios.
+
+Done when every criterion has a scenario row with a concrete expected result or is marked `not run` with an open question.
 
 ## 2. Exercise the Change
 
 - Verify every acceptance criterion. Test each independently observable behavior separately.
 - Cover applicable happy paths, failure paths, and edge cases, including relevant failures and edge cases when the criteria describe only success.
+- Confirm the running instance uses the intended revision and environment. Verify the actual outcome through the normal entry point and inspect the resulting state. For example, retrieve a newly saved record and compare its persisted values with the expectation. Compilation, exit codes, success messages, implementation self-reports, and cached results are insufficient when they merely imply the required outcome.
+- For changes affecting startup, configuration, dependencies, migrations, initialization, or deployment, start the changed application in a fresh, isolated test environment. Verify startup, applicable migration or seed completion, and a primary user flow or live query against the new instance. Use disposable test state for clean-start checks.
+- Prefer a rerunnable script or existing automated check that directly exercises the scenario and asserts the expected result. Save any new verification script, its invocation, and output under `<proof-dir>`.
 
 | Change type | Run it by | Save as proof |
 |---|---|---|
 | API or backend service | Starting it locally and calling the new or changed endpoint (curl, httpie, or a client script) | Request, response, relevant server logs |
-| Frontend or UI | Running the app and driving it in a real browser with whatever browser automation tool your harness provides | Screenshots of each changed state, including error and empty states |
+| Frontend or UI | Running the app, driving it in a real browser with available automation, and inspecting the resulting UI against the expectation | Screenshots of each changed state, including error and empty states |
 | CLI, job, or script | Running it with real input | The command and its output |
 | Config, infra, migration | Checking the observable result | A log line, query output, or status check |
 
-Done when every runnable scenario has been executed and raw outputs saved.
+If a scenario requires human judgment, physical interaction, or access the agent lacks, first complete independent automated checks. Present one remaining scenario at a time with reproduction steps and the concrete expected result. Record the user's explicit confirmation or described observation as human-reported evidence, with supporting artifacts when available. Evaluate that observation against the expectation. Keep the scenario `not run` while awaiting a response or if the observation is inconclusive.
+
+Done when every runnable scenario has been executed, its evidence saved, and remaining scenarios have a recorded reason for being `not run`.
 
 ## 3. Collect Evidence
 
-- Store artifacts in `<proof-dir>`: `<harness-scratchpad>/proof/<id>/` (or OS temp dir `<tmp>/proof/<id>/` if the harness has no scratchpad), always outside the git repository. Name files by behavior and outcome, such as `login-error-state.png` or `post-users-201.log`. Keep the files available through publication and never include them in feature commits.
-- Persist the Verification Context and Evidence Table in `<proof-dir>/evidence.md` so a fresh session can resume or refresh without rerunning unaffected scenarios.
+- Store artifacts under `<proof-dir>`, in a separate subdirectory per run (e.g. `2026-12-15T213000Z/`) to preserve earlier observations. Name files by behavior and outcome, such as `login-error-state.png` or `post-users-201.log`. Keep the files available through publication and never include them in feature commits.
+- Update the Verification Context and Evidence Table in `<proof-dir>/evidence.md` after each scenario and before waiting for human input. Persist the current scenario, its reproduction steps, and any unresolved question so a fresh session can resume mid-run.
 - Bug fix: also keep the failing output from before the fix, so the proof shows before and after.
-- Build the Evidence Table below for every acceptance criterion.
 - If something cannot be run locally (missing credentials, external dependency), say so in the table and state what was verified instead. Never claim proof you did not collect.
 
 ### Verification Context
 
-Append one record per run in `<proof-dir>/evidence.md`, keyed by UTC timestamp:
+Append one record at the start of each run in `<proof-dir>/evidence.md`, keyed by UTC timestamp. Update execution details and artifact paths as the run progresses:
 
 ```markdown
 ### Run 2026-12-15T21:30:00Z
 - Revision: `<git-sha>` (clean | dirty: `git status --short` + SHA-256 of `git diff` and untracked changed files)
 - Environment: local | test | staging (base URL, feature flags, runtime version; no secrets)
 - Execution: commands or browser actions performed (no secrets)
-- Artifacts: `<proof-dir>/login-success.png`, `<proof-dir>/login-error.png`
+- Artifacts: `<proof-dir>/2026-12-15T213000Z/login-success.png`, `<proof-dir>/2026-12-15T213000Z/login-error.png`
 ```
 
-On resume, compare the current code and environment with each applicable run. Rerun scenarios affected by changes or whose evidence cannot be confirmed as current. For partial reruns, retain the original run references for unaffected scenarios.
+On resume, compare the current code and environment with each scenario's referenced run. Mark affected scenarios or those whose evidence cannot be confirmed as current `not run` with the reason, then rerun them alongside any remaining pending scenarios. Preserve the original run references for unaffected scenarios.
 
 ### Evidence Table
 
@@ -70,13 +76,13 @@ Use one row per scenario, including scenarios you could not run.
 
 | Criterion | Scenario | Expected | Observed | Evidence | Status |
 |---|---|---|---|---|---|
-| AC1 | Valid login | Dashboard opens | Dashboard opened | login-success.png | pass |
-| AC2 | Invalid password | Error displayed | Dashboard opened | login-error.png | fail |
+| AC1 | Valid login | Dashboard opens | Dashboard opened | 2026-12-15T213000Z/login-success.png (Run 2026-12-15T21:30:00Z) | pass |
+| AC2 | Invalid password | Error displayed | Dashboard opened | 2026-12-15T213000Z/login-error.png (Run 2026-12-15T21:30:00Z) | fail |
 | AC3 | Password reset | Email arrives | SMTP unavailable | Missing credentials | not run |
 
 - Expected: the observable result defined by the requirement.
 - Observed: what actually happened during execution.
-- Evidence: local artifact path or published link. Explain any missing evidence.
+- Evidence: local artifact path or published link, plus the applicable run timestamp. For human-assisted verification, include the user's observation and supporting artifacts when available in the corresponding run. Explain any missing evidence.
 - Status: `pass`, `fail`, or `not run`. Give the specific reason for each unexecuted scenario.
 
 Done when `<proof-dir>/evidence.md` holds the updated Verification Context and one row per scenario.
@@ -103,6 +109,7 @@ Both password reset scenarios require missing SMTP credentials.
 
 ### Handling Failures
 
+- Before concluding the feature failed, validate the observation method against the intended revision, running instance, environment, test input, and fresh output. Preserve the original observation. Correct any faulty check and rerun it; if a reliable observation remains impossible, mark the scenario `not run` with the reason.
 - For verification-only requests, report reproduction steps and evidence. Leave code unchanged unless the user authorizes a fix.
 - When implementation is authorized, fix failures caused by the change within the approved scope and rerun affected scenarios.
 - Report unrelated defects separately without expanding the task.
@@ -124,7 +131,7 @@ Done when every local artifact path in the evidence table is replaced with a pub
 
 When subsequent changes affect verified behavior:
 
-1. Identify affected scenarios.
+1. Identify affected scenarios and mark them `not run` with the reason in `evidence.md` before rerunning.
 2. Rerun those scenarios.
 3. Update artifacts and verification context.
 4. Update the corresponding evidence rows.
