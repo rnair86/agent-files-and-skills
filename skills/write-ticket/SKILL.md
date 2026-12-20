@@ -17,7 +17,7 @@ Write for a zero-context implementer (a junior developer or a small model). Stat
    - If requirements remain missing or conflict with existing code, stop and ask the user via `ask-question` with concrete options. Do not invent requirements.
 3. **Size and split (before drafting):**
    - Estimate using the Story Points rubric below.
-   - For 8+ point work, propose a split into sequential 1-3 point tickets with explicit dependencies and confirm the split with the user before drafting or creating them. Large tickets exceed single-PR reviewability and cause small models to drift.
+   - For 8+ point work, or any spec or plan covering several capabilities, load `slicer` to produce 1-3 point slices with explicit dependencies, then confirm the split with the user before drafting or creating them. Large tickets exceed single-PR reviewability and cause small models to drift.
 4. **Draft from the template:**
    - Fill every section in `## Ticket Template` in order. Read `references/example-ticket.md` when unsure of the expected detail level.
 5. **Self-check and review:**
@@ -72,7 +72,7 @@ Title: <Starts with an imperative verb, e.g. "Add pagination limit validation to
 - **2:** a few files following an existing pattern.
 - **3:** multiple layers (e.g. handler + service + tests) with clear specs.
 - **5:** complex logic, a new integration, or a schema migration.
-- **8+:** split into sequential 1-3 point tickets with explicit dependencies and confirm with the user before creating them.
+- **8+:** split with `slicer` into sequential 1-3 point tickets with explicit dependencies and confirm with the user before creating them.
 
 ## Self-Check (all must pass)
 - Every existing file and symbol in Target Files was verified in the repo (new files are marked `(new)`; no-repo paths are marked `[unverified]`).

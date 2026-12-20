@@ -55,6 +55,7 @@ If the skill cannot be loaded, ask in this shape: `**Question:**` and `**Context
 
 - `work-issue`: implementing or resuming a Jira ticket or GitHub issue through PR and post-merge cleanup.
 - `write-ticket`: creating or rewriting a ticket or issue.
+- `slicer`: breaking a plan, spec, epic, or oversized ticket into small verifiable slices before tickets are written.
 - `agent-routing`: picking a model or agent, delegating work, assigning a code reviewer, resuming a worker, or handing off between harnesses.
 - `ask-question`: asking the user any question or clarification. It routes to `explain-further` and `discuss-further`.
 - `review-diff`: reviewing a diff, branch, or PR, including the review step of `work-issue`.
