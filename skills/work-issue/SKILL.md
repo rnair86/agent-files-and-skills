@@ -45,6 +45,7 @@ For a new worktree, run `cd <path>` and complete setup:
 - Before editing, search for the target code, relevant tests, and one comparable implementation if available. Read only the relevant files or line ranges and follow established project conventions.
 - Follow one path at a time (entry point, then callees, then callers that could break). Stop reading once you can name the files to change and the tests to write.
 - For large or unfamiliar areas, explore locally unless allowed to delegate by `agent-routing`; when delegating, request a read-only digest of paths, functions, and conventions.
+- If the ticket is 3 or more story points, or the plan has several independent parts, load `slicer` in step mode and use its ordered slices as the checklist. If the ticket is 8 or more points, stop and ask the user whether to split it with `write-ticket` first.
 - Save the implementation checklist in the worktree plan (see `## Plan & Resume`).
 
 ## 4. Implement
