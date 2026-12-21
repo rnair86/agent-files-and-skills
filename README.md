@@ -6,7 +6,7 @@ Master copy of my agent setup: global rules, skills, and the destructive-command
 AGENTS.md                  rules for working on this repo (agent-facing, not installed)
 AgentFiles/AGENTS.md       global rules        -> ~/.agents/AGENTS.md (symlink)
 AGENTS.local.template.md   copied once to      ~/.agents/AGENTS.local.md (not tracked)
-skills/<name>/SKILL.md     one junction each   -> ~/.agents/skills/<name>, ~/.gemini/config/skills/<name>
+skills/<name>/SKILL.md     one junction each   -> ~/.agents/skills/<name> (WSL also ~/.gemini/config/skills/<name>)
   references/, scripts/    optional, loaded or run on demand (review-diff has both)
 hooks/                     junction            -> ~/.agents/hooks
   guard.mjs                the guard (single source of truth for all rules)
@@ -57,12 +57,12 @@ The installer can be re-run. It backs up existing files or folders before replac
 | --- | --- |
 | `scripts/install.ps1`, `scripts/install-wsl.sh` | Show the component menu or run the component named on the command line. `all` runs agent files, skills, then hooks. |
 | `scripts/agent-files/install.ps1`, `install.sh` | Link the global `AGENTS.md` and create `AGENTS.local.md` from the template if it does not exist. On Windows, the file link needs Developer Mode or administrator privileges. |
-| `scripts/skills/install.ps1`, `install.sh` | Link each repo skill into the agent skill folders, remove stale repo skill links, and set up the Claude plugin when its marketplace is not registered. |
+| `scripts/skills/install.ps1`, `install.sh` | Link each repo skill into the agent skill folders, register `skills/` in Antigravity's `skills.json` on Windows (it ignores cross-drive junctions), remove stale repo skill links, and set up the Claude plugin when its marketplace is not registered. |
 | `scripts/hooks/install.ps1`, `install.sh` | Link the guard folder, select Bun or Node, and run hook configuration. This component requires a runtime even when installed separately. |
 | `scripts/common.ps1`, `common.sh` | Shared link and backup helpers used by the component installers. They are not entry points. |
 | `setup/wire-hooks.mjs` | Add or update managed hook commands in installed agents' configuration and copy the Codex rules and OpenCode plugin. It backs up configuration files before writing. |
 | `scripts/uninstall.ps1`, `uninstall-wsl.sh` | Show the uninstall menu or pass a named component to the uninstaller. They select Bun first, then Node. |
-| `scripts/uninstall.mjs` | Remove recognized links and hook entries for the chosen component; invoked by the uninstall launchers. |
+| `scripts/uninstall.mjs` | Remove recognized links, hook entries, and the repo `skills.json` entry for the chosen component; invoked by the uninstall launchers. |
 | `scripts/uninstall.test.mjs` | Test uninstall preview, selective hook removal, configuration backup, and rerunning using an isolated temporary home. Run with `bun scripts/uninstall.test.mjs` or `node scripts/uninstall.test.mjs`. |
 
 For example, preview just skills or hooks without the menu:
@@ -90,7 +90,7 @@ The uninstaller removes links pointing into this repo and its recognized hook en
 | Claude Code | plugin `agent-skills@rohit-agent-skills` | `~/.claude/settings.json` PreToolUse on `Bash\|PowerShell`, `onFailure: block` | Official docs, tested |
 | Codex | `~/.agents/skills` | `~/.codex/hooks.json` PreToolUse on `Bash` + `~/.codex/rules/agent-guard.rules` | Official docs, rules tested with `codex execpolicy check` |
 | Cursor CLI (+ Grok in Cursor) | `~/.agents/skills` | `~/.cursor/hooks.json` `beforeShellExecution`, `failClosed` + `Shell(pkill)`, `Shell(killall)` deny | Docs, see caveat |
-| Antigravity (`agy`) | `~/.gemini/config/skills` | `~/.gemini/config/hooks.json` PreToolUse on `run_command` | Official docs |
+| Antigravity (`agy`) | `~/.gemini/config/skills.json` (Windows), `~/.gemini/config/skills` (WSL) | `~/.gemini/config/hooks.json` PreToolUse on `run_command` | Official docs |
 | Muse Code | `~/.agents/skills` | `~/.config/muse/settings.json` PreToolUse on `shell\|exec_command\|bash` | Community-verified on Linux only |
 | OpenCode | `~/.agents/skills` | `~/.config/opencode/plugins/agent-guard.js` (`tool.execute.before`) | Official plugin docs |
 

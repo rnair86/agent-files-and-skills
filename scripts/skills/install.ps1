@@ -3,14 +3,35 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path (Split-Path $PSScriptRoot -Parent) 'common.ps1')
 $Repo = Get-RepoRoot
-$skillRoots = @(Join-Path $Agents 'skills')
-if (Test-Path (Join-Path $HOME '.gemini')) { $skillRoots += Join-Path $HOME '.gemini\config\skills' }
+$skillRoot = Join-Path $Agents 'skills'
 $repoSkills = Join-Path $Repo 'skills'
-foreach ($root in $skillRoots) {
-    foreach ($skill in Get-ChildItem -LiteralPath $repoSkills -Directory) { Set-Link (Join-Path $root $skill.Name) $skill.FullName }
-    Get-ChildItem -LiteralPath $root -Directory -Force -ErrorAction SilentlyContinue |
-        Where-Object { $_.LinkType -and "$($_.Target)".StartsWith($repoSkills) -and -not (Test-Path -LiteralPath $_.Target) } |
-        ForEach-Object { if ($PSCmdlet.ShouldProcess($_.FullName, 'Remove stale link')) { $_.Delete(); Write-Host "removed  $($_.FullName)" } }
+foreach ($skill in Get-ChildItem -LiteralPath $repoSkills -Directory) { Set-Link (Join-Path $skillRoot $skill.Name) $skill.FullName }
+Get-ChildItem -LiteralPath $skillRoot -Directory -Force -ErrorAction SilentlyContinue |
+    Where-Object { $_.LinkType -and "$($_.Target)".StartsWith($repoSkills) -and -not (Test-Path -LiteralPath $_.Target) } |
+    ForEach-Object { if ($PSCmdlet.ShouldProcess($_.FullName, 'Remove stale link')) { $_.Delete(); Write-Host "removed  $($_.FullName)" } }
+
+# Antigravity ignores cross-drive junctions, so it reads the repo folder through skills.json.
+$gemini = Join-Path $HOME '.gemini'
+if (Test-Path -LiteralPath $gemini) {
+    $skillsJson = Join-Path $gemini 'config\skills.json'
+    $exists = Test-Path -LiteralPath $skillsJson
+    $config = if ($exists) { Get-Content -LiteralPath $skillsJson -Raw | ConvertFrom-Json -AsHashtable } else { [ordered]@{} }
+    $entry = $repoSkills.Replace('\', '/')
+    if (@($config['entries'] | ForEach-Object { "$($_.path)".Replace('\', '/') }) -contains $entry) {
+        Write-Host "ok       $skillsJson"
+    } elseif ($PSCmdlet.ShouldProcess($skillsJson, "Register $entry")) {
+        $config['entries'] = @(@($config['entries']) -ne $null) + @{ path = $entry }
+        if ($exists) {
+            New-Item -ItemType Directory -Force -Path $Backup | Out-Null
+            Copy-Item -LiteralPath $skillsJson -Destination (Join-Path $Backup '.gemini_config_skills.json')
+        }
+        New-Item -ItemType Directory -Force -Path (Split-Path $skillsJson) | Out-Null
+        Set-Content -LiteralPath $skillsJson -Value ($config | ConvertTo-Json -Depth 10)
+        Write-Host "updated  $skillsJson -> $entry"
+    }
+    Get-ChildItem -LiteralPath (Join-Path $gemini 'config\skills') -Force -ErrorAction SilentlyContinue |
+        Where-Object { $_.LinkType -and "$($_.Target)".StartsWith($repoSkills) } |
+        ForEach-Object { if ($PSCmdlet.ShouldProcess($_.FullName, 'Remove junction replaced by skills.json')) { $_.Delete(); Write-Host "removed  $($_.FullName)" } }
 }
 if (Get-Command claude -ErrorAction SilentlyContinue) {
     $known = (claude plugin marketplace list 2>$null) -join "`n"

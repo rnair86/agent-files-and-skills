@@ -35,6 +35,21 @@ if (chosen('skills')) {
     if (!existsSync(root)) continue;
     for (const name of readdirSync(root)) removeLink(join(root, name), p => inside(join(repo, 'skills'), p));
   }
+  const skillsJson = join(home, '.gemini', 'config', 'skills.json');
+  if (existsSync(skillsJson)) {
+    let config;
+    try { config = JSON.parse(readFileSync(skillsJson, 'utf8').replace(/^\uFEFF/, '')); }
+    catch { throw new Error(`Cannot safely update ${skillsJson}: invalid JSON`); }
+    const entries = config.entries ?? [];
+    const kept = entries.filter(e => !(e.path && same(e.path, join(repo, 'skills'))));
+    if (kept.length !== entries.length) {
+      console.log(`${dry ? 'would update' : 'updated'} ${skillsJson}`);
+      if (!dry) {
+        copyFileSync(skillsJson, `${skillsJson}.bak-uninstall-${stamp}`);
+        writeFileSync(skillsJson, JSON.stringify({ ...config, entries: kept }, null, 2) + '\n');
+      }
+    }
+  }
   const claude = (args) => spawnSync('claude', args, { encoding: 'utf8', shell: process.platform === 'win32' });
   const plugins = claude(['plugin', 'list']);
   if (plugins.error?.code === 'ENOENT') console.log('Claude Code is unavailable; check its plugin installation manually.');
