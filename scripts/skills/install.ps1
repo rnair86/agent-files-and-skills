@@ -34,11 +34,21 @@ if (Test-Path -LiteralPath $gemini) {
         ForEach-Object { if ($PSCmdlet.ShouldProcess($_.FullName, 'Remove junction replaced by skills.json')) { $_.Delete(); Write-Host "removed  $($_.FullName)" } }
 }
 if (Get-Command claude -ErrorAction SilentlyContinue) {
-    $known = (claude plugin marketplace list 2>$null) -join "`n"
-    if ($known -notmatch 'rohit-agent-skills' -and $PSCmdlet.ShouldProcess('Claude Code', 'Add marketplace and install agent-skills')) {
-        claude plugin marketplace add $Repo
+    $market = 'rohit-agent-skills'
+    $plugin = "rnair-skills@$market"
+    $oldPlugin = "agent-skills@$market"
+    $installed = (claude plugin list 2>$null) -join "`n"
+    if ($installed.Contains($oldPlugin) -and $PSCmdlet.ShouldProcess('Claude Code', "Uninstall renamed plugin $oldPlugin")) {
+        claude plugin uninstall $oldPlugin
+        if ($LASTEXITCODE) { throw 'Removing the renamed Claude plugin failed.' }
+    }
+    if ($installed.Contains($plugin)) {
+        Write-Host "ok       Claude Code plugin $plugin"
+    } elseif ($PSCmdlet.ShouldProcess('Claude Code', "Install plugin $plugin")) {
+        if (((claude plugin marketplace list 2>$null) -join "`n").Contains($market)) { claude plugin marketplace update $market }
+        else { claude plugin marketplace add $Repo }
         if ($LASTEXITCODE) { throw 'Claude marketplace registration failed.' }
-        claude plugin install agent-skills@rohit-agent-skills
+        claude plugin install $plugin
         if ($LASTEXITCODE) { throw 'Claude plugin installation failed.' }
-    } elseif ($known -match 'rohit-agent-skills') { Write-Host 'ok       Claude Code marketplace' }
+    }
 }

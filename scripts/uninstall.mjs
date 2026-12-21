@@ -53,11 +53,14 @@ if (chosen('skills')) {
   const claude = (args) => spawnSync('claude', args, { encoding: 'utf8', shell: process.platform === 'win32' });
   const plugins = claude(['plugin', 'list']);
   if (plugins.error?.code === 'ENOENT') console.log('Claude Code is unavailable; check its plugin installation manually.');
-  else if (plugins.status !== 0) console.log('Could not inspect Claude plugins; check agent-skills@rohit-agent-skills manually.');
-  else if ((plugins.stdout || '').includes('agent-skills@rohit-agent-skills')) {
-    console.log(`${dry ? 'would uninstall' : 'uninstalling'} Claude plugin agent-skills@rohit-agent-skills`);
-    if (!dry) {
-      const result = claude(['plugin', 'uninstall', 'agent-skills@rohit-agent-skills']);
+  else if (plugins.status !== 0) console.log('Could not inspect Claude plugins; check rnair-skills@rohit-agent-skills manually.');
+  else {
+    // agent-skills is the plugin's former name; older installs may still have it.
+    for (const id of ['rnair-skills@rohit-agent-skills', 'agent-skills@rohit-agent-skills']) {
+      if (!(plugins.stdout || '').includes(id)) continue;
+      console.log(`${dry ? 'would uninstall' : 'uninstalling'} Claude plugin ${id}`);
+      if (dry) continue;
+      const result = claude(['plugin', 'uninstall', id]);
       if (result.status !== 0) throw new Error(`Claude plugin uninstall failed: ${result.stderr || result.error || result.status}`);
     }
   }

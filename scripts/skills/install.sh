@@ -11,7 +11,21 @@ for root in "${roots[@]}"; do
     fi
   done
 done
-if command -v claude >/dev/null && ! claude plugin marketplace list 2>/dev/null | grep -q rohit-agent-skills; then
-  if $DRY; then echo 'would add Claude marketplace and install plugin'
-  else claude plugin marketplace add "$REPO" && claude plugin install agent-skills@rohit-agent-skills; fi
+if command -v claude >/dev/null; then
+  market=rohit-agent-skills
+  plugin="rnair-skills@$market"
+  old="agent-skills@$market"
+  installed="$(claude plugin list 2>/dev/null || true)"
+  if [[ "$installed" == *"$old"* ]]; then
+    if $DRY; then echo "would uninstall $old"; else claude plugin uninstall "$old"; fi
+  fi
+  if [[ "$installed" == *"$plugin"* ]]; then
+    echo "ok       Claude Code plugin $plugin"
+  elif $DRY; then
+    echo "would install $plugin"
+  else
+    if claude plugin marketplace list 2>/dev/null | grep -q "$market"; then claude plugin marketplace update "$market"
+    else claude plugin marketplace add "$REPO"; fi
+    claude plugin install "$plugin"
+  fi
 fi

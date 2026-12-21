@@ -57,7 +57,7 @@ The installer can be re-run. It backs up existing files or folders before replac
 | --- | --- |
 | `scripts/install.ps1`, `scripts/install-wsl.sh` | Show the component menu or run the component named on the command line. `all` runs agent files, skills, then hooks. |
 | `scripts/agent-files/install.ps1`, `install.sh` | Link the global `AGENTS.md` and create `AGENTS.local.md` from the template if it does not exist. On Windows, the file link needs Developer Mode or administrator privileges. |
-| `scripts/skills/install.ps1`, `install.sh` | Link each repo skill into the agent skill folders, register `skills/` in Antigravity's `skills.json` on Windows (it ignores cross-drive junctions), remove stale repo skill links, and set up the Claude plugin when its marketplace is not registered. |
+| `scripts/skills/install.ps1`, `install.sh` | Link each repo skill into the agent skill folders, register `skills/` in Antigravity's `skills.json` on Windows (it ignores cross-drive junctions), remove stale repo skill links, and install the `rnair-skills` Claude plugin, replacing the former `agent-skills` one. |
 | `scripts/hooks/install.ps1`, `install.sh` | Link the guard folder, select Bun or Node, and run hook configuration. This component requires a runtime even when installed separately. |
 | `scripts/common.ps1`, `common.sh` | Shared link and backup helpers used by the component installers. They are not entry points. |
 | `setup/wire-hooks.mjs` | Add or update managed hook commands in installed agents' configuration and copy the Codex rules and OpenCode plugin. It backs up configuration files before writing. |
@@ -87,7 +87,7 @@ The uninstaller removes links pointing into this repo and its recognized hook en
 
 | Agent | Skills from | Guard mechanism | Confidence |
 | :--- | :--- | :--- | :--- |
-| Claude Code | plugin `agent-skills@rohit-agent-skills` | `~/.claude/settings.json` PreToolUse on `Bash\|PowerShell`, `onFailure: block` | Official docs, tested |
+| Claude Code | plugin `rnair-skills@rohit-agent-skills` | `~/.claude/settings.json` PreToolUse on `Bash\|PowerShell`, `onFailure: block` | Official docs, tested |
 | Codex | `~/.agents/skills` | `~/.codex/hooks.json` PreToolUse on `Bash` + `~/.codex/rules/agent-guard.rules` | Official docs, rules tested with `codex execpolicy check` |
 | Cursor CLI (+ Grok in Cursor) | `~/.agents/skills` | `~/.cursor/hooks.json` `beforeShellExecution`, `failClosed` + `Shell(pkill)`, `Shell(killall)` deny | Docs, see caveat |
 | Antigravity (`agy`) | `~/.gemini/config/skills.json` (Windows), `~/.gemini/config/skills` (WSL) | `~/.gemini/config/hooks.json` PreToolUse on `run_command` | Official docs |
@@ -154,7 +154,7 @@ Muse Code `~/.config/muse/settings.json` (add under `hooks`):
 
 ## Another machine
 
-Claude Code: `claude plugin marketplace add <github-user>/<repo>` then `claude plugin install agent-skills@rohit-agent-skills`. For everything else, clone the repo and run the installer.
+Claude Code: `claude plugin marketplace add <github-user>/<repo>` then `claude plugin install rnair-skills@rohit-agent-skills`. For everything else, clone the repo and run the installer.
 
 ## Choosing reviewers
 
