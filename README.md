@@ -156,6 +156,20 @@ Muse Code `~/.config/muse/settings.json` (add under `hooks`):
 
 Claude Code: `claude plugin marketplace add <github-user>/<repo>` then `claude plugin install rnair-skills@rohit-agent-skills`. For everything else, clone the repo and run the installer.
 
+### With `npx skills add`
+
+The skills also install through the [`skills`](https://github.com/vercel-labs/skills) CLI, which finds each `skills/<name>/SKILL.md` and copies it into the agent you choose:
+
+```
+npx skills add rnair86/agent-files-and-skills --list                 # preview
+npx skills add rnair86/agent-files-and-skills --skill '*' --agent claude-code
+```
+
+- Install all skills together, because they refer to each other by name.
+- This installs skills only. The global `AGENTS.md` and the guard hooks are not included, and `agent-routing` expects `~/.agents/AGENTS.md`.
+- Use the installer instead on the machine that holds this repo, so skills stay linked and update with the repo.
+- Installing from a local clone also picks up the untracked `review-skill`; a GitHub install does not.
+
 ## Choosing reviewers
 
 During `work-issue`, every ticket runs a self-review loop first (`review-diff` with own subagents, or single-pass fallback), and Medium/High tickets (3+ story points, unpointed tickets, or risky areas) then run a cross-family review loop. Outside `work-issue`, `review-diff` uses its own subagents unless self-review is requested or a request, calling skill, rules file, or multi-agent harness (such as Herdr or T3 Code) selects cross-family reviewers. To pick external reviewers yourself, name them in the request or add a line like this to `AGENTS.md` or `AGENTS.local.md`, in order of preference:
