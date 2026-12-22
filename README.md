@@ -170,6 +170,17 @@ npx skills add rnair86/agent-files-and-skills --skill '*' --agent claude-code
 - Use the installer instead on the machine that holds this repo, so skills stay linked and update with the repo.
 - Installing from a local clone also picks up the untracked `review-skill`; a GitHub install does not.
 
+## Skills `build-ui` calls
+
+`build-ui` routes front-end work to skills that are not in this repo. Install them separately; neither the installer nor `npx skills add` brings them in. If one is missing, the agent names it and asks whether to continue.
+
+| Skill | Used for |
+| :--- | :--- |
+| `impeccable` | design brief, motion, critique, polish |
+| `modern-web-guidance` | native browser patterns while coding |
+| `web-design-guidelines` | code review of changed UI files |
+| `mobile-native`, `break-ui`, `gestures` ([emilkowalski](https://github.com/emilkowalski)) | phone behavior, worst-case data, drag and swipe |
+
 ## Choosing reviewers
 
 During `work-issue`, every ticket runs a self-review loop first (`review-diff` with own subagents, or single-pass fallback), and Medium/High tickets (3+ story points, unpointed tickets, or risky areas) then run a cross-family review loop. Outside `work-issue`, `review-diff` uses its own subagents unless self-review is requested or a request, calling skill, rules file, or multi-agent harness (such as Herdr or T3 Code) selects cross-family reviewers. To pick external reviewers yourself, name them in the request or add a line like this to `AGENTS.md` or `AGENTS.local.md`, in order of preference:

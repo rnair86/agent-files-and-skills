@@ -53,6 +53,7 @@ For a new worktree, run `cd <path>` and complete setup:
 - Add or update tests for the new behavior.
 - Run the full test suite, lint, and build until all pass before moving to step 5; hold committing until step 6.
 - After each increment and stage, update the plan.
+- For front-end changes, follow `build-ui`.
 
 ## 5. Prove It Works
 Run steps 1–4 of `prove-it-works` with the ticket's acceptance criteria and `<id>`. Include the bug reproduction evidence from step 3 when applicable. Keep evidence local through re-review.
